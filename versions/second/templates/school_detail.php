@@ -1,0 +1,375 @@
+<?php
+declare(strict_types=1);
+/**
+ * @var array $actor
+ * @var array $school
+ * @var string $tab
+ * @var bool $includeArchived
+ * @var array $departments
+ * @var array $terms
+ * @var array $categories
+ * @var callable $e
+ * @var callable $dateFmt
+ * @var string $csrfField
+ */
+$isAdmin = ($actor['role'] ?? '') === 'admin';
+$schoolId = (int) $school['id'];
+$stats = $school['stats'] ?? [];
+$archivedQuery = $includeArchived ? '&archived=1' : '';
+?>
+
+<div class="page-head">
+    <div>
+        <p class="entity-label">Okul</p>
+        <h1 class="page-head__title">
+            <?= $e($school['name']) ?>
+            <?php if ($school['archived_at'] !== null): ?>
+                <span class="pill pill--neutral">Arşivli</span>
+            <?php endif; ?>
+        </h1>
+        <p class="page-head__sub">
+            <?php if (($school['code'] ?? '') !== ''): ?>Kurum Kodu: <strong class="mono"><?= $e($school['code']) ?></strong> · <?php endif; ?>
+            <?= $e(trim(($school['district'] ?? '') . ($school['district'] && $school['city'] ? ' / ' : '') . ($school['city'] ?? ''))) ?>
+            <span class="school-scope"><?= $e($stats['departments'] ?? 0) ?> alan · <?= $e($stats['classes'] ?? 0) ?> sınıf · <?= $e($stats['active_workplaces'] ?? 0) ?> işletme</span>
+        </p>
+    </div>
+    <div class="page-head__actions">
+        <?php if ($includeArchived): ?>
+            <a class="btn btn--outline btn--sm" href="/schools/<?= $e($schoolId) ?>?tab=<?= $e($tab) ?>">Yalnızca aktif kayıtlar</a>
+        <?php else: ?>
+            <a class="btn btn--outline btn--sm" href="/schools/<?= $e($schoolId) ?>?tab=<?= $e($tab) ?>&archived=1">Arşivlenenleri Göster</a>
+        <?php endif; ?>
+        <a class="btn btn--outline btn--sm" href="/reports?school_id=<?= $e($schoolId) ?>">Okul Raporu</a>
+    </div>
+</div>
+
+<?php require __DIR__ . '/placement_stats.php'; ?>
+
+<?php
+$activeRecords = static fn(array $rows): array => array_filter($rows, static fn(array $row): bool => $row['archived_at'] === null);
+$setup = [
+    'Dönem' => (bool) $activeRecords($terms),
+    'Kategori' => (bool) $activeRecords($categories),
+    'Alan' => (bool) $activeRecords($departments),
+    'Öğretmen' => array_sum(array_column(array_column($activeRecords($departments), 'stats'), 'teachers')) > 0,
+    'İşletme' => ($stats['active_workplaces'] ?? 0) > 0,
+];
+?>
+<?php if ($isAdmin && $school['archived_at'] === null && in_array(false, $setup, true)): ?>
+    <section class="panel" aria-label="Kurulum durumu">
+        <h2 class="panel__title">Okul kurulumu · <?= count(array_filter($setup)) ?>/5</h2>
+        <div class="section-links">
+            <?php foreach ($setup as $label => $done): ?>
+                <span class="pill <?= $done ? 'pill--success' : 'pill--neutral' ?>"><?= $e($label) ?> · <?= $done ? 'Hazır' : 'Eksik' ?></span>
+            <?php endforeach; ?>
+        </div>
+    </section>
+<?php endif; ?>
+
+<nav class="tab-bar" aria-label="Okul sekmeleri">
+    <a class="tab-bar__item"<?= $tab === 'departments' ? ' aria-current="page"' : '' ?> href="/schools/<?= $e($schoolId) ?>?tab=departments<?= $e($archivedQuery) ?>">
+        Alanlar <span class="tab-bar__count"><?= $e(count($departments)) ?></span>
+    </a>
+    <a class="tab-bar__item"<?= $tab === 'terms' ? ' aria-current="page"' : '' ?> href="/schools/<?= $e($schoolId) ?>?tab=terms<?= $e($archivedQuery) ?>">
+        Dönemler <span class="tab-bar__count"><?= $e(count($terms)) ?></span>
+    </a>
+    <a class="tab-bar__item"<?= $tab === 'categories' ? ' aria-current="page"' : '' ?> href="/schools/<?= $e($schoolId) ?>?tab=categories<?= $e($archivedQuery) ?>">
+        Sınıf Kategorileri <span class="tab-bar__count"><?= $e(count($categories)) ?></span>
+    </a>
+    <?php if ($isAdmin): ?>
+        <a class="tab-bar__item"<?= $tab === 'settings' ? ' aria-current="page"' : '' ?> href="/schools/<?= $e($schoolId) ?>?tab=settings<?= $e($archivedQuery) ?>">
+            Okul Ayarları
+        </a>
+    <?php endif; ?>
+</nav>
+
+<?php if ($tab === 'departments'): ?>
+    <?php if ($isAdmin && $school['archived_at'] === null): ?>
+        <details class="panel collapsible-panel">
+            <summary class="collapsible-panel__summary">
+                <span class="btn btn--primary btn--sm">+ Alan Ekle</span>
+                <span class="collapsible-panel__hint">Bu okulda eğitim verilen yeni alan / bölüm tanımlayınız.</span>
+            </summary>
+            <div class="collapsible-panel__body">
+                <form method="post" action="/schools/<?= $e($schoolId) ?>/departments/create" class="form-grid">
+                    <?= $csrfField ?>
+                    <div class="field field--span-2">
+                        <label class="field__label" for="dept-name">Alan / Bölüm Adı *</label>
+                        <input id="dept-name" class="input" type="text" name="name" maxlength="150" required placeholder="Alan adı">
+                    </div>
+                    <div class="field">
+                        <label class="field__label" for="dept-code">Alan Kodu</label>
+                        <input id="dept-code" class="input" type="text" name="code" maxlength="40" placeholder="İsteğe bağlı kısa kod">
+                    </div>
+                    <div class="form-actions field--full">
+                        <button type="submit" class="btn btn--primary">Alanı Kaydet</button>
+                    </div>
+                </form>
+            </div>
+        </details>
+    <?php endif; ?>
+
+    <section class="panel">
+        <div class="panel__head">
+            <h2 class="panel__title">Alanlar / Bölümler</h2>
+        </div>
+        <?php if ($departments === []): ?>
+            <div class="empty-state">
+                <p>Bu okulda henüz tanımlı alan bulunmamaktadır.</p>
+            </div>
+        <?php else: ?>
+            <div class="area-cards">
+                <?php foreach ($departments as $dept): ?>
+                    <?php $ds = $dept['stats'] ?? []; ?>
+                    <article class="area-card">
+                        <header><h3><a href="/departments/<?= $e((int) $dept['id']) ?>"><?= $e($dept['name']) ?></a></h3>
+                            <small><?= $e($dept['code']) ?> <?= $dept['archived_at'] !== null ? '· Arşivli' : '' ?></small>
+                        </header>
+                        <dl>
+                            <?php foreach (['classes'=>'Sınıf', 'teachers'=>'Öğretmen', 'workplaces'=>'İşletme', 'total_students'=>'Toplam öğrenci', 'placed_students'=>'Stajda', 'unplaced_students'=>'Staj bulamadı'] as $stat => $label): ?>
+                                <div><dt><?= $e($label) ?></dt><dd><?= $e((int) ($ds[$stat] ?? 0)) ?></dd></div>
+                            <?php endforeach; ?>
+                        </dl>
+                        <div class="area-actions">
+                            <a class="btn btn--primary btn--sm" href="/departments/<?= $e((int) $dept['id']) ?>">Alana Gir</a>
+                                    <?php if ($isAdmin): ?>
+                                        <details class="inline-details">
+                                            <summary class="btn btn--outline btn--sm">Düzenle</summary>
+                                            <form method="post" action="/schools/<?= $e($schoolId) ?>/departments/<?= $e((int) $dept['id']) ?>/update" class="inline-edit-card form-stack">
+                                                <?= $csrfField ?>
+                                                <div class="field">
+                                                    <label class="field__label" for="dept-ed-name-<?= $e((int) $dept['id']) ?>">Alan / Bölüm Adı *</label>
+                                                    <input id="dept-ed-name-<?= $e((int) $dept['id']) ?>" class="input input--sm" type="text" name="name" maxlength="150" required value="<?= $e($dept['name']) ?>">
+                                                </div>
+                                                <div class="field">
+                                                    <label class="field__label" for="dept-ed-code-<?= $e((int) $dept['id']) ?>">Alan Kodu</label>
+                                                    <input id="dept-ed-code-<?= $e((int) $dept['id']) ?>" class="input input--sm mono" type="text" name="code" maxlength="40" value="<?= $e($dept['code']) ?>">
+                                                </div>
+                                                <div class="form-actions">
+                                                    <button type="submit" class="btn btn--primary btn--xs">Kaydet</button>
+                                                </div>
+                                            </form>
+                                        </details>
+                                        <form method="post" action="/schools/<?= $e($schoolId) ?>/archive-entity" class="inline-form">
+                                            <?= $csrfField ?>
+                                            <input type="hidden" name="entity" value="department">
+                                            <input type="hidden" name="id" value="<?= $e((int) $dept['id']) ?>">
+                                            <input type="hidden" name="archived" value="<?= $dept['archived_at'] === null ? '1' : '0' ?>">
+                                            <input type="hidden" name="redirect" value="/schools/<?= $e($schoolId) ?>?tab=departments<?= $e($archivedQuery) ?>">
+                                            <button type="submit" class="btn btn--outline btn--sm"><?= $dept['archived_at'] === null ? 'Arşivle' : 'Geri Al' ?></button>
+                                        </form>
+                                    <?php endif; ?>
+                        </div>
+                    </article>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+    </section>
+
+<?php elseif ($tab === 'terms'): ?>
+    <?php if ($isAdmin && $school['archived_at'] === null): ?>
+        <details class="panel collapsible-panel">
+            <summary class="collapsible-panel__summary">
+                <span class="btn btn--primary btn--sm">+ Dönem Ekle</span>
+                <span class="collapsible-panel__hint">Eğitim-öğretim yılı / staj dönem tarih aralığını tanımlayınız.</span>
+            </summary>
+            <div class="collapsible-panel__body">
+                <form method="post" action="/schools/<?= $e($schoolId) ?>/terms/create" class="form-grid">
+                    <?= $csrfField ?>
+                    <div class="field">
+                        <label class="field__label" for="term-name">Dönem Adı *</label>
+                        <input id="term-name" class="input" type="text" name="name" maxlength="120" required placeholder="Örn. 2026–2027">
+                    </div>
+                    <div class="field">
+                        <label class="field__label" for="term-start">Başlangıç Tarihi *</label>
+                        <input id="term-start" class="input" type="date" name="start_date" required>
+                    </div>
+                    <div class="field">
+                        <label class="field__label" for="term-end">Bitiş Tarihi *</label>
+                        <input id="term-end" class="input" type="date" name="end_date" required>
+                    </div>
+                    <div class="field field--checkbox field--full">
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="is_current" value="1" checked>
+                            <span>Aktif / geçerli dönem olarak işaretle</span>
+                        </label>
+                    </div>
+                    <div class="form-actions field--full">
+                        <button type="submit" class="btn btn--primary">Dönemi Kaydet</button>
+                    </div>
+                </form>
+            </div>
+        </details>
+    <?php endif; ?>
+
+    <section class="panel">
+        <div class="panel__head">
+            <h2 class="panel__title">Staj Dönemleri</h2>
+        </div>
+        <?php if ($terms === []): ?>
+            <div class="empty-state">
+                <p>Bu okul için henüz dönem tanımlanmamıştır.</p>
+            </div>
+        <?php else: ?>
+            <div class="table-wrap">
+                <table data-mobile-records class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Dönem Adı</th>
+                            <th>Başlangıç</th>
+                            <th>Bitiş</th>
+                            <th>Durum</th>
+                            <?php if ($isAdmin): ?><th class="col-actions">İşlem</th><?php endif; ?>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($terms as $term): ?>
+                            <tr class="<?= $term['archived_at'] !== null ? 'row-archived' : '' ?>">
+                                <td><strong><?= $e($term['name']) ?></strong></td>
+                                <td><?= $e($dateFmt($term['start_date'])) ?></td>
+                                <td><?= $e($dateFmt($term['end_date'])) ?></td>
+                                <td>
+                                    <?php if ($term['archived_at'] !== null): ?>
+                                        <span class="pill pill--neutral">Arşivli</span>
+                                    <?php elseif (!empty($term['is_current'])): ?>
+                                        <span class="pill pill--success">Geçerli Dönem</span>
+                                    <?php else: ?>
+                                        <span class="pill pill--info">Aktif</span>
+                                    <?php endif; ?>
+                                </td>
+                                <?php if ($isAdmin): ?>
+                                    <td class="col-actions">
+                                        <form method="post" action="/schools/<?= $e($schoolId) ?>/archive-entity" class="inline-form">
+                                            <?= $csrfField ?>
+                                            <input type="hidden" name="entity" value="term">
+                                            <input type="hidden" name="id" value="<?= $e((int) $term['id']) ?>">
+                                            <input type="hidden" name="archived" value="<?= $term['archived_at'] === null ? '1' : '0' ?>">
+                                            <input type="hidden" name="redirect" value="/schools/<?= $e($schoolId) ?>?tab=terms<?= $e($archivedQuery) ?>">
+                                            <button type="submit" class="btn btn--outline btn--sm"><?= $term['archived_at'] === null ? 'Arşivle' : 'Geri Al' ?></button>
+                                        </form>
+                                    </td>
+                                <?php endif; ?>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        <?php endif; ?>
+    </section>
+
+<?php elseif ($tab === 'categories'): ?>
+    <?php if ($isAdmin && $school['archived_at'] === null): ?>
+        <details class="panel collapsible-panel">
+            <summary class="collapsible-panel__summary">
+                <span class="btn btn--primary btn--sm">+ Kategori Ekle</span>
+                <span class="collapsible-panel__hint">Sınıf oluştururken seçilecek dinamik program/kategori etiketlerini tanımlayınız.</span>
+            </summary>
+            <div class="collapsible-panel__body">
+                <form method="post" action="/schools/<?= $e($schoolId) ?>/categories/create" class="form-grid">
+                    <?= $csrfField ?>
+                    <div class="field field--span-2">
+                        <label class="field__label" for="cat-name">Sınıf Kategorisi Adı *</label>
+                        <input id="cat-name" class="input" type="text" name="name" maxlength="80" required placeholder="Kategori adını giriniz">
+                    </div>
+                    <div class="form-actions field--full">
+                        <button type="submit" class="btn btn--primary">Kategoriyi Kaydet</button>
+                    </div>
+                </form>
+            </div>
+        </details>
+    <?php endif; ?>
+
+    <section class="panel">
+        <div class="panel__head">
+            <h2 class="panel__title">Dinamik Sınıf Kategorileri</h2>
+        </div>
+        <?php if ($categories === []): ?>
+            <div class="empty-state">
+                <p>Bu okulda henüz sınıf kategorisi tanımlanmamıştır. Sınıf açmadan önce en az bir kategori ekleyiniz.</p>
+            </div>
+        <?php else: ?>
+            <div class="table-wrap">
+                <table data-mobile-records class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Kategori Adı</th>
+                            <th>Durum</th>
+                            <?php if ($isAdmin): ?><th class="col-actions">İşlem</th><?php endif; ?>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($categories as $cat): ?>
+                            <tr class="<?= $cat['archived_at'] !== null ? 'row-archived' : '' ?>">
+                                <td><strong><?= $e($cat['name']) ?></strong></td>
+                                <td>
+                                    <span class="pill <?= $cat['archived_at'] === null ? 'pill--success' : 'pill--neutral' ?>">
+                                        <?= $cat['archived_at'] === null ? 'Aktif' : 'Arşivli' ?>
+                                    </span>
+                                </td>
+                                <?php if ($isAdmin): ?>
+                                    <td class="col-actions">
+                                        <form method="post" action="/schools/<?= $e($schoolId) ?>/archive-entity" class="inline-form">
+                                            <?= $csrfField ?>
+                                            <input type="hidden" name="entity" value="category">
+                                            <input type="hidden" name="id" value="<?= $e((int) $cat['id']) ?>">
+                                            <input type="hidden" name="archived" value="<?= $cat['archived_at'] === null ? '1' : '0' ?>">
+                                            <input type="hidden" name="redirect" value="/schools/<?= $e($schoolId) ?>?tab=categories<?= $e($archivedQuery) ?>">
+                                            <button type="submit" class="btn btn--outline btn--sm"><?= $cat['archived_at'] === null ? 'Arşivle' : 'Geri Al' ?></button>
+                                        </form>
+                                    </td>
+                                <?php endif; ?>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        <?php endif; ?>
+    </section>
+
+<?php elseif ($tab === 'settings' && $isAdmin): ?>
+    <section class="panel">
+        <div class="panel__head">
+            <h2 class="panel__title">Okul Bilgilerini Güncelle</h2>
+        </div>
+        <form method="post" action="/schools/<?= $e($schoolId) ?>/update" class="form-grid">
+            <?= $csrfField ?>
+            <div class="field field--span-2">
+                <label class="field__label" for="edit-school-name">Okul Adı *</label>
+                <input id="edit-school-name" class="input" type="text" name="name" maxlength="200" required value="<?= $e($school['name']) ?>">
+            </div>
+            <div class="field">
+                <label class="field__label" for="edit-school-code">Kurum Kodu</label>
+                <input id="edit-school-code" class="input" type="text" name="code" maxlength="50" value="<?= $e($school['code']) ?>">
+            </div>
+            <div class="field">
+                <label class="field__label" for="edit-school-city">İl</label>
+                <input id="edit-school-city" class="input" type="text" name="city" maxlength="80" value="<?= $e($school['city']) ?>">
+            </div>
+            <div class="field">
+                <label class="field__label" for="edit-school-district">İlçe</label>
+                <input id="edit-school-district" class="input" type="text" name="district" maxlength="80" value="<?= $e($school['district']) ?>">
+            </div>
+            <div class="field field--span-2">
+                <label class="field__label" for="edit-school-address">Adres</label>
+                <input id="edit-school-address" class="input" type="text" name="address" maxlength="400" value="<?= $e($school['address']) ?>">
+            </div>
+            <div class="form-actions field--full">
+                <button type="submit" class="btn btn--primary">Değişiklikleri Kaydet</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="panel panel--danger-zone">
+        <div class="panel__head">
+            <h2 class="panel__title">Okul Arşiv Durumu</h2>
+        </div>
+        <p class="muted-text">Okul kayıtları kalıcı olarak silinmez; gerektiğinde arşivlenebilir veya arşivden çıkarılabilir.</p>
+        <form method="post" action="/schools/<?= $e($schoolId) ?>/archive" class="inline-form">
+            <?= $csrfField ?>
+            <input type="hidden" name="archived" value="<?= $school['archived_at'] === null ? '1' : '0' ?>">
+            <button type="submit" class="btn <?= $school['archived_at'] === null ? 'btn--danger' : 'btn--primary' ?>">
+                <?= $school['archived_at'] === null ? 'Okulu Arşivle' : 'Okulu Arşivden Çıkar' ?>
+            </button>
+        </form>
+    </section>
+<?php endif; ?>
