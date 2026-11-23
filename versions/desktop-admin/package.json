@@ -1,0 +1,51 @@
+{
+  "name": "sts-desktop-admin",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Staj Takip Sistemi için kurumsal Windows yönetici istemcisi.",
+  "main": "main.js",
+  "author": "Staj Takip Sistemi",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win nsis portable --publish never",
+    "build:portable": "electron-builder --win portable --publish never",
+    "check": "node --check main.js && node --check preload.js && node --check src/config-store.js && node --check renderer/shell.js && node --check renderer/offline.js"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.stajtakipsistemi.desktop.admin",
+    "productName": "STS Masaüstü Yönetici İstemcisi",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**",
+      "renderer/**",
+      "assets/**",
+      "package.json"
+    ],
+    "win": {
+      "icon": "assets/sts-logo-icon.png",
+      "target": ["nsis", "portable"]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "STS Masaüstü Yönetici İstemcisi",
+      "uninstallDisplayName": "STS Masaüstü Yönetici İstemcisi",
+      "installerLanguages": ["tr_TR"],
+      "language": "1055",
+      "multiLanguageInstaller": true,
+      "displayLanguageSelector": false,
+      "artifactName": "STS-Masaustu-Yonetici-Kurulum-${version}-${arch}.${ext}"
+    },
+    "portable": {
+      "artifactName": "STS-Masaustu-Yonetici-Tasinabilir-${version}-${arch}.${ext}"
+    }
+  }
+}

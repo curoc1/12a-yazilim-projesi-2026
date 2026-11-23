@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'">
+  <title>Sunucu bağlantısı kurulamadı</title>
+  <link rel="stylesheet" href="shell.css">
+  <script src="offline.js" defer></script>
+</head>
+<body class="offline-page">
+  <main class="offline-card">
+    <img src="../assets/sts-logo-full.png" class="full-logo" alt="Staj Takip Sistemi">
+    <div class="offline-symbol" aria-hidden="true"><span>!</span></div>
+    <h1>Sunucu bağlantısı kurulamadı</h1>
+    <p id="offline-message">Sunucuya yeniden bağlanmayı deneyin.</p>
+    <p class="offline-host" id="offline-host" hidden></p>
+    <div class="inline-controls">
+      <button class="primary" id="retry" type="button">Yeniden Dene</button>
+      <button id="edit-server" type="button">Sunucu Ayarları</button>
+    </div>
+  </main>
+</body>
+</html>

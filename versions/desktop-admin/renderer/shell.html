@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; frame-src file:; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'">
+  <title>STS Masaüstü Yönetici İstemcisi</title>
+  <link rel="stylesheet" href="shell.css">
+  <script src="shell.js" defer></script>
+</head>
+<body>
+  <header id="chrome">
+    <div class="titlebar">
+      <div class="identity">
+        <img src="../assets/sts-logo-icon.png" alt="" class="title-logo">
+        <span class="app-title">STS Masaüstü Yönetici İstemcisi</span>
+        <span class="host-badge" id="host"></span>
+      </div>
+      <div class="window-controls" role="group" aria-label="Pencere denetimleri">
+        <button type="button" data-window="minimize" title="Simge durumuna küçült" aria-label="Simge durumuna küçült"><span class="icon minimize" aria-hidden="true"></span></button>
+        <button type="button" data-window="maximize" id="maximize" title="Ekranı kapla" aria-label="Ekranı kapla"><span class="icon maximize" aria-hidden="true"></span></button>
+        <button type="button" data-window="close" title="Kapat" aria-label="Kapat"><span class="icon close" aria-hidden="true"></span></button>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="tool-group" role="group" aria-label="Sayfada gezinme">
+        <button type="button" class="square" data-nav="back" title="Geri" aria-label="Geri" disabled><span class="icon back" aria-hidden="true"></span></button>
+        <button type="button" class="square" data-nav="forward" title="İleri" aria-label="İleri" disabled><span class="icon forward" aria-hidden="true"></span></button>
+        <button type="button" class="square" data-nav="reload" title="Sayfayı yenile" aria-label="Sayfayı yenile" disabled><span class="icon reload" aria-hidden="true">↻</span></button>
+      </div>
+      <nav class="tool-group routes" aria-label="Hızlı erişim">
+        <button type="button" data-nav="/schools" disabled>Okullar</button>
+        <button type="button" data-nav="/reports" disabled>Raporlar</button>
+        <button type="button" data-nav="/admin/audit" disabled>Denetim Günlüğü</button>
+      </nav>
+      <div class="tool-group outputs" role="group" aria-label="Belge işlemleri">
+        <button type="button" data-output="print" title="Açık sayfayı yazdır" disabled>Yazdır</button>
+        <button type="button" data-output="pdf" title="Açık sayfayı PDF olarak kaydet" disabled>PDF Kaydet</button>
+      </div>
+      <div class="tool-group status-tools" role="group" aria-label="Bağlantı ve uygulama denetimleri">
+        <button id="health" class="health" type="button" title="Sunucu durumunu denetle" disabled><span class="status-dot" aria-hidden="true"></span><span id="health-label">Denetleniyor</span></button>
+        <button type="button" id="lock" title="Ekranı kilitle (Ctrl+Shift+L)" disabled>Ekranı Kilitle</button>
+        <button type="button" id="open-settings" title="Sunucu ve ekran kilidi ayarları" disabled>Ayarlar</button>
+      </div>
+    </div>
+    <div class="notice" id="notice" role="status" hidden></div>
+  </header>
+
+  <main id="workspace" aria-label="STS çalışma alanı">
+    <iframe id="offline-frame" title="Sunucu bağlantısı" sandbox="allow-scripts allow-same-origin" hidden></iframe>
+  </main>
+
+  <dialog id="settings" class="dialog settings-dialog" aria-labelledby="settings-title">
+    <header class="dialog-header">
+      <div>
+        <h1 id="settings-title">Ayarlar</h1>
+        <p>Sunucu bağlantısını ve ekran kilidini yönetin.</p>
+      </div>
+      <button class="square" id="close-settings" type="button" title="Ayarları kapat" aria-label="Ayarları kapat"><span class="icon close" aria-hidden="true"></span></button>
+    </header>
+    <div class="dialog-body">
+      <form id="settings-form">
+        <fieldset>
+          <legend>Sunucu ve otomatik kilit</legend>
+          <label for="server">Sunucu adresi</label>
+          <div class="inline-controls server-controls">
+            <input id="server" type="url" inputmode="url" spellcheck="false" autocomplete="off" maxlength="2048" aria-describedby="server-hint" required autofocus>
+            <button id="default-server" type="button">Varsayılana Dön</button>
+          </div>
+          <p id="server-hint" class="hint">HTTPS adresi girin. Yerel sınamada localhost ve 127.0.0.1 için HTTP kullanılabilir. Sunucu değişikliği bu istemcideki oturumu kapatır.</p>
+          <label for="auto-lock">Hareketsizlikte ekranı kilitle</label>
+          <select id="auto-lock" aria-describedby="auto-hint" disabled>
+            <option value="0">Kapalı</option>
+            <option value="5">5 dakika</option>
+            <option value="10">10 dakika</option>
+            <option value="15">15 dakika</option>
+            <option value="30">30 dakika</option>
+          </select>
+          <p id="auto-hint" class="hint">Otomatik kilidi etkinleştirmek için önce PIN belirleyin.</p>
+          <p id="settings-error" class="form-error" role="alert" hidden></p>
+          <button class="primary" type="submit">Ayarları Kaydet</button>
+        </fieldset>
+      </form>
+
+      <form id="pin-form">
+        <fieldset>
+          <legend>Ekran kilidi PIN’i</legend>
+          <div id="current-pin-wrap" hidden>
+            <label for="current-pin">Mevcut PIN</label>
+            <input id="current-pin" type="password" inputmode="numeric" maxlength="8" pattern="[0-9]{4,8}" autocomplete="current-password">
+          </div>
+          <div class="paired">
+            <div>
+              <label for="new-pin">Yeni PIN</label>
+              <input id="new-pin" type="password" inputmode="numeric" maxlength="8" pattern="[0-9]{4,8}" autocomplete="new-password" required>
+            </div>
+            <div>
+              <label for="repeat-pin">Yeni PIN (tekrar)</label>
+              <input id="repeat-pin" type="password" inputmode="numeric" maxlength="8" pattern="[0-9]{4,8}" autocomplete="new-password" required>
+            </div>
+          </div>
+          <p class="hint">PIN 4–8 rakamdan oluşmalıdır.</p>
+          <p id="pin-error" class="form-error" role="alert" hidden></p>
+          <p id="pin-wait" class="hint" hidden></p>
+          <div class="inline-controls">
+            <button id="pin-save" type="submit">PIN Oluştur</button>
+            <button class="danger" id="pin-remove" type="button" hidden>PIN’i Kaldır</button>
+          </div>
+        </fieldset>
+      </form>
+
+      <section class="session-section" aria-labelledby="session-title">
+        <h2 id="session-title">Oturum</h2>
+        <p class="hint">Bu işlem yerel oturum verilerini siler ve giriş sayfasını açar.</p>
+        <button class="danger" type="button" id="clear-session">Oturum Çerezlerini Temizle</button>
+        <p id="session-error" class="form-error" role="alert" hidden></p>
+      </section>
+    </div>
+  </dialog>
+
+  <dialog id="lock-screen" class="dialog lock-dialog" aria-labelledby="lock-title" aria-describedby="lock-description">
+    <div class="lock-body">
+      <img class="full-logo" src="../assets/sts-logo-full.png" alt="Staj Takip Sistemi">
+      <div class="shield" aria-hidden="true"><span class="icon padlock"></span></div>
+      <h1 id="lock-title">Ekran kilitli</h1>
+      <p id="lock-description">Devam etmek için ekran kilidi PIN’inizi girin.</p>
+      <form id="lock-form">
+        <label for="lock-pin">PIN</label>
+        <input id="lock-pin" type="password" inputmode="numeric" maxlength="8" pattern="[0-9]{4,8}" autocomplete="current-password" required autofocus>
+        <div id="lock-confirm-wrap" hidden>
+          <label for="lock-confirm">PIN (tekrar)</label>
+          <input id="lock-confirm" type="password" inputmode="numeric" maxlength="8" pattern="[0-9]{4,8}" autocomplete="new-password">
+        </div>
+        <p id="lock-error" class="form-error" role="alert" hidden></p>
+        <p id="lock-wait" class="hint" hidden></p>
+        <button class="primary lock-submit" id="lock-submit" type="submit">Kilidi Aç</button>
+        <button class="text-button" id="cancel-lock" type="button" hidden>Vazgeç</button>
+      </form>
+      <button class="text-button danger" id="recover" type="button">Oturumu Kapat ve Kilidi Sıfırla</button>
+    </div>
+  </dialog>
+</body>
+</html>
