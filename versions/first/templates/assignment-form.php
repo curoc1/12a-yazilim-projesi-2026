@@ -1,0 +1,11 @@
+<form action="<?= $e($assignmentAction) ?>" method="post" class="form-grid">
+<input type="hidden" name="_csrf" value="<?= $e($csrf) ?>">
+<?php if (isset($assignment['id'])): ?><input type="hidden" name="id" value="<?= $e($assignment['id']) ?>"><input type="hidden" name="version" value="<?= $e($assignment['version'] ?? 1) ?>"><?php endif; ?>
+<label>Öğrenci<select name="student_id" required><option value="">Seçin</option><?php foreach ($catalog['students'] as $choice): ?><option value="<?= $e($choice['id']) ?>" <?= (int) ($assignment['student_id'] ?? 0) === (int) $choice['id'] ? 'selected' : '' ?>><?= $e($choice['full_name']) ?> · <?= $e($choice['student_no']) ?></option><?php endforeach; ?></select></label>
+<label>Koordinatör öğretmen<select name="teacher_id" required><option value="">Seçin</option><?php foreach ($catalog['teachers'] as $choice): ?><option value="<?= $e($choice['id']) ?>" <?= (int) ($assignment['teacher_id'] ?? 0) === (int) $choice['id'] ? 'selected' : '' ?>><?= $e($choice['full_name']) ?></option><?php endforeach; ?></select></label>
+<label>İşletme<select name="workplace_id" required><option value="">Seçin</option><?php foreach ($catalog['workplaces'] as $choice): ?><option value="<?= $e($choice['id']) ?>" <?= (int) ($assignment['workplace_id'] ?? 0) === (int) $choice['id'] ? 'selected' : '' ?>><?= $e($choice['name']) ?><?= $choice['archived_at'] !== null ? ' (arşiv)' : '' ?></option><?php endforeach; ?></select></label>
+<label>Dönem<select name="term_id" required><option value="">Seçin</option><?php foreach ($catalog['terms'] as $choice): ?><option value="<?= $e($choice['id']) ?>" <?= (int) ($assignment['term_id'] ?? 0) === (int) $choice['id'] ? 'selected' : '' ?>><?= $e($choice['name']) ?><?= $choice['archived_at'] !== null ? ' (arşiv)' : '' ?></option><?php endforeach; ?></select></label>
+<label>Başlangıç<input name="start_date" type="date" value="<?= $e($assignment['start_date'] ?? '') ?>" required></label>
+<label>Bitiş<input name="end_date" type="date" value="<?= $e($assignment['end_date'] ?? '') ?>" required></label>
+<div class="form-end"><button type="submit"><?= isset($assignment['id']) ? 'Atamayı güncelle' : 'Staj ataması oluştur' ?></button></div>
+</form>

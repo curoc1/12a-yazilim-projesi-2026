@@ -1,0 +1,275 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1358" width="1920" height="1358" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif">
+<defs>
+  <marker id="arrowOpen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#334155" stroke-width="1.6"/>
+  </marker>
+  <marker id="arrowExtend" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#BE185D" stroke-width="1.6"/>
+  </marker>
+</defs>
+<rect x="0" y="0" width="1920" height="1358" fill="#F8FAFC"/>
+<rect x="36" y="24" width="1848" height="82" rx="10" fill="#0F172A"/>
+<text x="64" y="58" fill="#93C5FD" font-size="14" font-weight="bold">ÇOK OKULLU &amp; SIFIR HARDCODING MİMARİ · SBİST MTAL 12/A PİLOT · 2026–2027</text>
+<text x="64" y="88" fill="#FFFFFF" font-size="25" font-weight="bold">UML 2.5 USE CASE (KULLANIM DURUMU) DİYAGRAMI — STAJ TAKİP SİSTEMİ (v3.2)</text>
+<text x="1856" y="62" text-anchor="end" fill="#E2E8F0" font-size="13">Tümden Gelim: Okul → Alan → Kategori (ATP/AMP vb.) → Sınıf → Öğrenci History</text>
+<text x="1856" y="84" text-anchor="end" fill="#FDE68A" font-size="12">Her Seviyede Canlı Üst İstatistik (Toplam/Bulan/Bulamayan) · Sekmeli Arayüz · Tek Adımda Kayıt</text>
+<rect x="285" y="122" width="1350" height="1098" rx="12" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="2.5"/>
+<rect x="285" y="122" width="1350" height="34" rx="10" fill="#1E3A8A"/>
+<text x="960.0" y="145" text-anchor="middle" fill="#FFFFFF" font-size="15" font-weight="bold">Sistem Sınırı: Staj Takip Sistemi (Pazarlanabilir Çok Okullu Web Uygulaması)</text>
+<rect x="302" y="168" width="1316" height="98" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="316" y="187" fill="#1E293B" font-size="12.5" font-weight="bold">P1. Kimlik Doğrulama, Oturum Güvenliği ve Uygulama İçi Bildirimler</text>
+<rect x="302" y="276" width="1316" height="152" rx="8" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.2"/>
+<text x="316" y="295" fill="#1E293B" font-size="12.5" font-weight="bold">P2. Sıfır Hardcoding Tümden Gelim: Okul Ekle → Alan Ekle → Kategori Ekle (ATP/AMP/Sayısal vb.) → Sınıf &amp; Dönem</text>
+<rect x="302" y="438" width="1316" height="256" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="1.2"/>
+<text x="316" y="457" fill="#1E293B" font-size="12.5" font-weight="bold">P3. Sekmeli Yönetim: Tek Adımda Öğrenci+Veli Kaydı (5XXXXXXXXX Tekil Tel), Şifre Üretici, Öğretmen &amp; İşletmeler</text>
+<rect x="302" y="704" width="1316" height="136" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.2"/>
+<text x="316" y="723" fill="#1E293B" font-size="12.5" font-weight="bold">P4. Her Ekranda Üst Özet İstatistik (Toplam/Bulan/Bulamayan), Sınıf Tablosu, Öğrenci History ve Veli Özeti</text>
+<rect x="302" y="850" width="1316" height="212" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.2"/>
+<text x="316" y="869" fill="#1E293B" font-size="12.5" font-weight="bold">P5. Günlük Devam / Yoklama, Haftalık Rapor Onay Döngüsü, İşletme Ziyareti ve 3 Yönlü Değerlendirme</text>
+<rect x="302" y="1072" width="1316" height="134" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.2"/>
+<text x="316" y="1091" fill="#1E293B" font-size="12.5" font-weight="bold">P6. İnceleme Göstergeleri (Risk Review), Filtreli Raporlama / CSV İhracı ve Silinemez Denetim Günlüğü</text>
+<line x1="230.0" y1="415.0" x2="363.6" y2="241.5" stroke="#1E3A8A" stroke-width="1.25" stroke-opacity="0.58"/>
+<line x1="230.0" y1="415.0" x2="740.5" y2="232.1" stroke="#1E3A8A" stroke-width="1.25" stroke-opacity="0.58"/>
+<line x1="230.0" y1="415.0" x2="1073.0" y2="229.5" stroke="#1E3A8A" stroke-width="1.25" stroke-opacity="0.58"/>
+<line x1="230.0" y1="415.0" x2="312.3" y2="365.8" stroke="#1E3A8A" stroke-width="1.25" stroke-opacity="0.58"/>
+<line x1="230.0" y1="415.0" x2="544.1" y2="359.8" stroke="#1E3A8A" stroke-width="1.25" stroke-opacity="0.58"/>
+<line x1="230.0" y1="415.0" x2="805.5" y2="358.0" stroke="#1E3A8A" stroke-width="1.25" stroke-opacity="0.58"/>
+<line x1="230.0" y1="415.0" x2="1073.2" y2="357.2" stroke="#1E3A8A" stroke-width="1.25" stroke-opacity="0.58"/>
+<line x1="230.0" y1="415.0" x2="1340.1" y2="356.6" stroke="#1E3A8A" stroke-width="1.25" stroke-opacity="0.58"/>
+<line x1="230.0" y1="415.0" x2="337.2" y2="491.1" stroke="#1E3A8A" stroke-width="1.25" stroke-opacity="0.58"/>
+<line x1="230.0" y1="415.0" x2="359.4" y2="569.9" stroke="#1E3A8A" stroke-width="1.25" stroke-opacity="0.58"/>
+<line x1="230.0" y1="415.0" x2="794.5" y2="580.6" stroke="#1E3A8A" stroke-width="1.25" stroke-opacity="0.58"/>
+<line x1="230.0" y1="415.0" x2="437.0" y2="647.0" stroke="#1E3A8A" stroke-width="1.25" stroke-opacity="0.58"/>
+<line x1="230.0" y1="415.0" x2="941.7" y2="655.0" stroke="#1E3A8A" stroke-width="1.25" stroke-opacity="0.58"/>
+<line x1="230.0" y1="415.0" x2="1238.8" y2="583.3" stroke="#1E3A8A" stroke-width="1.25" stroke-opacity="0.58"/>
+<line x1="230.0" y1="415.0" x2="384.6" y2="748.6" stroke="#1E3A8A" stroke-width="1.25" stroke-opacity="0.58"/>
+<line x1="230.0" y1="415.0" x2="672.2" y2="759.5" stroke="#1E3A8A" stroke-width="1.25" stroke-opacity="0.58"/>
+<line x1="230.0" y1="415.0" x2="1236.5" y2="893.2" stroke="#1E3A8A" stroke-width="1.25" stroke-opacity="0.58"/>
+<line x1="230.0" y1="415.0" x2="422.9" y2="877.2" stroke="#1E3A8A" stroke-width="1.25" stroke-opacity="0.58"/>
+<line x1="230.0" y1="415.0" x2="431.1" y2="947.3" stroke="#1E3A8A" stroke-width="1.25" stroke-opacity="0.58"/>
+<line x1="230.0" y1="415.0" x2="436.8" y2="1011.2" stroke="#1E3A8A" stroke-width="1.25" stroke-opacity="0.58"/>
+<line x1="230.0" y1="415.0" x2="427.6" y2="1113.8" stroke="#1E3A8A" stroke-width="1.25" stroke-opacity="0.58"/>
+<line x1="230.0" y1="415.0" x2="754.3" y2="1120.2" stroke="#1E3A8A" stroke-width="1.25" stroke-opacity="0.58"/>
+<line x1="230.0" y1="415.0" x2="1351.4" y2="1128.7" stroke="#1E3A8A" stroke-width="1.25" stroke-opacity="0.58"/>
+<line x1="230.0" y1="930.0" x2="438.1" y2="252.1" stroke="#0F766E" stroke-width="1.25" stroke-opacity="0.58"/>
+<line x1="230.0" y1="930.0" x2="1101.3" y2="241.1" stroke="#0F766E" stroke-width="1.25" stroke-opacity="0.58"/>
+<line x1="230.0" y1="930.0" x2="652.4" y2="786.8" stroke="#0F766E" stroke-width="1.25" stroke-opacity="0.58"/>
+<line x1="230.0" y1="930.0" x2="337.6" y2="908.9" stroke="#0F766E" stroke-width="1.25" stroke-opacity="0.58"/>
+<line x1="230.0" y1="930.0" x2="339.3" y2="970.7" stroke="#0F766E" stroke-width="1.25" stroke-opacity="0.58"/>
+<line x1="230.0" y1="930.0" x2="347.9" y2="1025.2" stroke="#0F766E" stroke-width="1.25" stroke-opacity="0.58"/>
+<line x1="230.0" y1="930.0" x2="357.4" y2="1123.8" stroke="#0F766E" stroke-width="1.25" stroke-opacity="0.58"/>
+<line x1="230.0" y1="930.0" x2="708.5" y2="1134.9" stroke="#0F766E" stroke-width="1.25" stroke-opacity="0.58"/>
+<line x1="1690.0" y1="545.0" x2="651.5" y2="231.8" stroke="#B45309" stroke-width="1.25" stroke-opacity="0.58"/>
+<line x1="1690.0" y1="545.0" x2="1386.9" y2="241.6" stroke="#B45309" stroke-width="1.25" stroke-opacity="0.58"/>
+<line x1="1690.0" y1="545.0" x2="1503.8" y2="880.4" stroke="#B45309" stroke-width="1.25" stroke-opacity="0.58"/>
+<line x1="1690.0" y1="545.0" x2="1102.6" y2="897.7" stroke="#B45309" stroke-width="1.25" stroke-opacity="0.58"/>
+<line x1="1690.0" y1="845.0" x2="638.7" y2="237.8" stroke="#6D28D9" stroke-width="1.25" stroke-opacity="0.58"/>
+<line x1="1690.0" y1="845.0" x2="1346.9" y2="248.4" stroke="#6D28D9" stroke-width="1.25" stroke-opacity="0.58"/>
+<line x1="1690.0" y1="845.0" x2="1552.2" y2="962.6" stroke="#6D28D9" stroke-width="1.25" stroke-opacity="0.58"/>
+<line x1="1690.0" y1="845.0" x2="1117.2" y2="976.1" stroke="#6D28D9" stroke-width="1.25" stroke-opacity="0.58"/>
+<line x1="1690.0" y1="1090.0" x2="626.2" y2="241.6" stroke="#15803D" stroke-width="1.25" stroke-opacity="0.58"/>
+<line x1="1690.0" y1="1090.0" x2="1325.0" y2="250.7" stroke="#15803D" stroke-width="1.25" stroke-opacity="0.58"/>
+<line x1="1690.0" y1="1090.0" x2="1542.2" y2="806.4" stroke="#15803D" stroke-width="1.25" stroke-opacity="0.58"/>
+<line x1="543.0" y1="355.0" x2="523.0" y2="355.0" stroke="#334155" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrowOpen)"/>
+<text x="533.0" y="350.0" text-anchor="middle" fill="#334155" font-size="10.0" font-weight="bold">«include»</text>
+<line x1="1073.0" y1="355.0" x2="787.0" y2="355.0" stroke="#334155" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrowOpen)"/>
+<text x="930.0" y="350.0" text-anchor="middle" fill="#334155" font-size="10.0" font-weight="bold">«include»</text>
+<line x1="1073.0" y1="355.0" x2="1055.0" y2="355.0" stroke="#334155" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrowOpen)"/>
+<text x="1064.0" y="350.0" text-anchor="middle" fill="#334155" font-size="10.0" font-weight="bold">«include»</text>
+<line x1="677.1" y1="494.5" x2="1075.7" y2="362.3" stroke="#334155" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrowOpen)"/>
+<text x="876.4" y="423.4" text-anchor="middle" fill="#334155" font-size="10.0" font-weight="bold">«include»</text>
+<line x1="681.0" y1="501.7" x2="777.0" y2="498.3" stroke="#334155" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrowOpen)"/>
+<text x="729.0" y="495.0" text-anchor="middle" fill="#334155" font-size="10.0" font-weight="bold">«include»</text>
+<line x1="1133.0" y1="498.0" x2="1243.0" y2="498.0" stroke="#334155" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrowOpen)"/>
+<text x="1188.0" y="493.0" text-anchor="middle" fill="#334155" font-size="10.0" font-weight="bold">«include»</text>
+<line x1="983.0" y1="778.0" x2="1012.0" y2="778.0" stroke="#334155" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrowOpen)"/>
+<text x="997.5" y="773.0" text-anchor="middle" fill="#334155" font-size="10.0" font-weight="bold">«include»</text>
+<line x1="1230.3" y1="915.5" x2="1125.5" y2="1031.7" stroke="#334155" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrowOpen)"/>
+<text x="1177.9" y="968.6" text-anchor="middle" fill="#334155" font-size="10.0" font-weight="bold">«include»</text>
+<line x1="1224.7" y1="980.6" x2="1131.3" y2="1034.9" stroke="#334155" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrowOpen)"/>
+<text x="1178.0" y="1002.8" text-anchor="middle" fill="#334155" font-size="10.0" font-weight="bold">«include»</text>
+<line x1="666.2" y1="915.3" x2="784.2" y2="1031.8" stroke="#334155" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrowOpen)"/>
+<text x="725.2" y="968.5" text-anchor="middle" fill="#334155" font-size="10.0" font-weight="bold">«include»</text>
+<line x1="955.0" y1="944.0" x2="955.0" y2="1016.0" stroke="#334155" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrowOpen)"/>
+<text x="955.0" y="975.0" text-anchor="middle" fill="#334155" font-size="10.0" font-weight="bold">«include»</text>
+<line x1="955.0" y1="1014.0" x2="955.0" y2="1016.0" stroke="#334155" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrowOpen)"/>
+<text x="955.0" y="1010.0" text-anchor="middle" fill="#334155" font-size="10.0" font-weight="bold">«include»</text>
+<line x1="673.0" y1="1034.2" x2="777.0" y2="1037.8" stroke="#334155" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrowOpen)"/>
+<text x="725.0" y="1031.0" text-anchor="middle" fill="#334155" font-size="10.0" font-weight="bold">«include»</text>
+<line x1="505.0" y1="554.0" x2="505.0" y2="538.0" stroke="#BE185D" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrowExtend)"/>
+<text x="505.0" y="541.0" text-anchor="middle" fill="#BE185D" font-size="10.0" font-weight="bold">«extend» [2. Veli]</text>
+<line x1="1053.0" y1="1146.0" x2="1010.0" y2="1146.0" stroke="#BE185D" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrowExtend)"/>
+<text x="1031.5" y="1141.0" text-anchor="middle" fill="#BE185D" font-size="10.0" font-weight="bold">«extend» [CSV]</text>
+<ellipse cx="495" cy="224" rx="162" ry="30" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.6" />
+<text x="495" y="220" text-anchor="middle" fill="#0F172A" font-size="10.8" font-weight="bold">UC-01: Sisteme Giriş Yap</text>
+<text x="495" y="235" text-anchor="middle" fill="#334155" font-size="9.6">(Kullanıcı / Mail / 5XXXXXXXXX Tel)</text>
+<ellipse cx="865" cy="224" rx="130" ry="28" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.6" />
+<text x="865" y="220" text-anchor="middle" fill="#0F172A" font-size="10.8" font-weight="bold">UC-02: Güvenli Çıkış Yap</text>
+<text x="865" y="235" text-anchor="middle" fill="#334155" font-size="9.6">(POST /logout + CSRF)</text>
+<ellipse cx="1245" cy="224" rx="175" ry="30" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.6" />
+<text x="1245" y="220" text-anchor="middle" fill="#0F172A" font-size="10.8" font-weight="bold">UC-03: Bildirimleri Görüntüle</text>
+<text x="1245" y="235" text-anchor="middle" fill="#334155" font-size="9.6">ve Okundu İşaretle</text>
+<ellipse cx="415" cy="355" rx="108" ry="35" fill="#FEF3C7" stroke="#B45309" stroke-width="1.9" />
+<text x="415" y="351" text-anchor="middle" fill="#0F172A" font-size="10.8" font-weight="bold">UC-04A: Okul Ekle/Seç</text>
+<text x="415" y="366" text-anchor="middle" fill="#334155" font-size="9.6">(Çok Okullu Yapı)</text>
+<ellipse cx="665" cy="355" rx="122" ry="35" fill="#FEF3C7" stroke="#B45309" stroke-width="1.9" />
+<text x="665" y="351" text-anchor="middle" fill="#0F172A" font-size="10.8" font-weight="bold">UC-04B: Alan Tanımla</text>
+<text x="665" y="366" text-anchor="middle" fill="#334155" font-size="9.6">(Bilişim, Elektrik vb.)</text>
+<ellipse cx="930" cy="355" rx="125" ry="35" fill="#FEF3C7" stroke="#B45309" stroke-width="1.9" />
+<text x="930" y="351" text-anchor="middle" fill="#0F172A" font-size="10.8" font-weight="bold">UC-05A: Kategori Tanımla</text>
+<text x="930" y="366" text-anchor="middle" fill="#334155" font-size="9.6">(ATP/AMP/Sayısal-Dinamik)</text>
+<ellipse cx="1195" cy="355" rx="122" ry="35" fill="#FEF3C7" stroke="#B45309" stroke-width="1.9" />
+<text x="1195" y="351" text-anchor="middle" fill="#0F172A" font-size="10.8" font-weight="bold">UC-05B: Sınıf Yönet</text>
+<text x="1195" y="366" text-anchor="middle" fill="#334155" font-size="9.6">(12/A, 12/B Sekmesi)</text>
+<ellipse cx="1465" cy="355" rx="125" ry="34" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.6" />
+<text x="1465" y="351" text-anchor="middle" fill="#0F172A" font-size="10.8" font-weight="bold">UC-06: Staj Dönemi</text>
+<text x="1465" y="366" text-anchor="middle" fill="#334155" font-size="9.6">Oluştur ve Arşivle</text>
+<ellipse cx="505" cy="502" rx="176" ry="36" fill="#FEF3C7" stroke="#B45309" stroke-width="1.9" />
+<text x="505" y="498" text-anchor="middle" fill="#0F172A" font-size="10.8" font-weight="bold">UC-08: Öğrenci + Veli Tek Adımda Kaydet</text>
+<text x="505" y="513" text-anchor="middle" fill="#334155" font-size="9.6">(Dinamik Alan/Sınıf Select, No, Mail)</text>
+<ellipse cx="955" cy="498" rx="178" ry="35" fill="#FEF3C7" stroke="#B45309" stroke-width="1.9" />
+<text x="955" y="494" text-anchor="middle" fill="#0F172A" font-size="10.8" font-weight="bold">UC-09A: 5XXXXXXXXX Tekil Tel Sorgula</text>
+<text x="955" y="509" text-anchor="middle" fill="#334155" font-size="9.6">(Varsa Veli Adını DB&#x27;den Otomatik Getir)</text>
+<ellipse cx="1405" cy="498" rx="162" ry="33" fill="#FEF3C7" stroke="#B45309" stroke-width="1.9" />
+<text x="1405" y="494" text-anchor="middle" fill="#0F172A" font-size="10.8" font-weight="bold">UC-07A: Güvenli İlk Şifre Üret</text>
+<text x="1405" y="509" text-anchor="middle" fill="#334155" font-size="9.6">(Password Generator · Başında 0 Yok)</text>
+<ellipse cx="505" cy="588" rx="172" ry="34" fill="#FCE7F3" stroke="#BE185D" stroke-width="1.8" stroke-dasharray="5,3"/>
+<text x="505" y="584" text-anchor="middle" fill="#0F172A" font-size="10.8" font-weight="bold">UC-09: Öğrenciye 2./Ek Veli Bağla</text>
+<text x="505" y="599" text-anchor="middle" fill="#334155" font-size="9.6">veya Veli Bilgisini Düzenle (N:M)</text>
+<ellipse cx="955" cy="588" rx="165" ry="32" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.6" />
+<text x="955" y="584" text-anchor="middle" fill="#0F172A" font-size="10.8" font-weight="bold">UC-07: Parola Sıfırla ve</text>
+<text x="955" y="599" text-anchor="middle" fill="#334155" font-size="9.6">Açık Oturumları Kapat</text>
+<ellipse cx="1405" cy="588" rx="168" ry="32" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.6" />
+<text x="1405" y="584" text-anchor="middle" fill="#0F172A" font-size="10.8" font-weight="bold">UC-12: Hesap Durumu (Aktif/Arşiv)</text>
+<text x="1405" y="599" text-anchor="middle" fill="#334155" font-size="9.6">ve Giriş Kilidi Kaldır</text>
+<ellipse cx="580" cy="662" rx="175" ry="26" fill="#FEF3C7" stroke="#B45309" stroke-width="1.9" />
+<text x="580" y="658" text-anchor="middle" fill="#0F172A" font-size="10.8" font-weight="bold">UC-10: Öğretmenler Sekmesi:</text>
+<text x="580" y="673" text-anchor="middle" fill="#334155" font-size="9.6">Koordinatör Ekle ve Alana Ata</text>
+<ellipse cx="1120" cy="662" rx="185" ry="26" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.6" />
+<text x="1120" y="658" text-anchor="middle" fill="#0F172A" font-size="10.8" font-weight="bold">UC-11: İşletmeler Sekmesi:</text>
+<text x="1120" y="673" text-anchor="middle" fill="#334155" font-size="9.6">İşletme &amp; Yetkili Kaydet (N:M)</text>
+<ellipse cx="465" cy="778" rx="148" ry="35" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.6" />
+<text x="465" y="774" text-anchor="middle" fill="#0F172A" font-size="10.8" font-weight="bold">UC-13: Staj Ataması Yap</text>
+<text x="465" y="789" text-anchor="middle" fill="#334155" font-size="9.6">(Öğrenci–İşletme–Öğretmen)</text>
+<ellipse cx="815" cy="778" rx="168" ry="35" fill="#FEF3C7" stroke="#B45309" stroke-width="1.9" />
+<text x="815" y="774" text-anchor="middle" fill="#0F172A" font-size="10.8" font-weight="bold">UC-14: Sınıf Tablosu &amp;</text>
+<text x="815" y="789" text-anchor="middle" fill="#334155" font-size="9.6">5. Ekran Öğrenci History</text>
+<ellipse cx="1160" cy="778" rx="148" ry="35" fill="#FEF3C7" stroke="#B45309" stroke-width="1.9" />
+<text x="1160" y="774" text-anchor="middle" fill="#0F172A" font-size="10.8" font-weight="bold">UC-14A: Üst İstatistik Barı</text>
+<text x="1160" y="789" text-anchor="middle" fill="#334155" font-size="9.6">(Toplam | Bulan | Bulamayan)</text>
+<ellipse cx="1465" cy="778" rx="132" ry="35" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.6" />
+<text x="1465" y="774" text-anchor="middle" fill="#0F172A" font-size="10.8" font-weight="bold">UC-15: Veli Çocuk Özeti</text>
+<text x="1465" y="789" text-anchor="middle" fill="#334155" font-size="9.6">(Salt Okunur Sayılar)</text>
+<ellipse cx="1395" cy="906" rx="172" ry="33" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.6" />
+<text x="1395" y="902" text-anchor="middle" fill="#0F172A" font-size="10.8" font-weight="bold">UC-16: Günlük Devam / Yoklama</text>
+<text x="1395" y="917" text-anchor="middle" fill="#334155" font-size="9.6">Gir, Düzelt ve Arşivle</text>
+<ellipse cx="1395" cy="976" rx="172" ry="33" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.6" />
+<text x="1395" y="972" text-anchor="middle" fill="#0F172A" font-size="10.8" font-weight="bold">UC-17: Haftalık Rapor Taslağı Yaz,</text>
+<text x="1395" y="987" text-anchor="middle" fill="#334155" font-size="9.6">Düzenle ve İncelemeye Gönder</text>
+<ellipse cx="505" cy="906" rx="168" ry="33" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.6" />
+<text x="505" y="902" text-anchor="middle" fill="#0F172A" font-size="10.8" font-weight="bold">UC-18: Haftalık Raporu İncele:</text>
+<text x="505" y="917" text-anchor="middle" fill="#334155" font-size="9.6">Onayla veya Düzeltme İste</text>
+<ellipse cx="505" cy="976" rx="168" ry="32" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.6" />
+<text x="505" y="972" text-anchor="middle" fill="#0F172A" font-size="10.8" font-weight="bold">UC-19: İşletme Ziyareti ve</text>
+<text x="505" y="987" text-anchor="middle" fill="#334155" font-size="9.6">Gözlem Notu Kaydet</text>
+<ellipse cx="505" cy="1034" rx="168" ry="25" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.6" />
+<text x="505" y="1030" text-anchor="middle" fill="#0F172A" font-size="10.8" font-weight="bold">UC-22: Okul Değerlendirmesi Gir</text>
+<text x="505" y="1045" text-anchor="middle" fill="#334155" font-size="9.6">(Koordinatör Puanı 0–100)</text>
+<ellipse cx="955" cy="912" rx="165" ry="32" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.6" />
+<text x="955" y="908" text-anchor="middle" fill="#0F172A" font-size="10.8" font-weight="bold">UC-20: Öğrenciyi Değerlendir</text>
+<text x="955" y="923" text-anchor="middle" fill="#334155" font-size="9.6">(İşletme Puanı 0–100)</text>
+<ellipse cx="955" cy="982" rx="165" ry="32" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.6" />
+<text x="955" y="978" text-anchor="middle" fill="#0F172A" font-size="10.8" font-weight="bold">UC-21: İşletmeyi Değerlendir</text>
+<text x="955" y="993" text-anchor="middle" fill="#334155" font-size="9.6">(Öğrenci Puanı 0–100)</text>
+<ellipse cx="955" cy="1038" rx="178" ry="22" fill="#F1F5F9" stroke="#475569" stroke-width="1.4" stroke-dasharray="3,2"/>
+<text x="955" y="1042" text-anchor="middle" fill="#1E293B" font-size="10.8" font-weight="bold">SYS-01/02: Yetki, Sahiplik ve Audit Doğrula</text>
+<ellipse cx="480" cy="1146" rx="162" ry="34" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.6" />
+<text x="480" y="1142" text-anchor="middle" fill="#0F172A" font-size="10.8" font-weight="bold">UC-23: Devamsızlık/Puan Uyarısı</text>
+<text x="480" y="1157" text-anchor="middle" fill="#334155" font-size="9.6">ve İnsan İncelemesi Kaydet</text>
+<ellipse cx="855" cy="1146" rx="155" ry="34" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.6" />
+<text x="855" y="1142" text-anchor="middle" fill="#0F172A" font-size="10.8" font-weight="bold">UC-24: Çok Boyutlu Filtreli</text>
+<text x="855" y="1157" text-anchor="middle" fill="#334155" font-size="9.6">Staj Raporu Görüntüle</text>
+<ellipse cx="1185" cy="1146" rx="132" ry="32" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.6" />
+<text x="1185" y="1142" text-anchor="middle" fill="#0F172A" font-size="10.8" font-weight="bold">UC-24A: Formül Korumalı</text>
+<text x="1185" y="1157" text-anchor="middle" fill="#334155" font-size="9.6">CSV Dışa Aktar</text>
+<ellipse cx="1465" cy="1146" rx="132" ry="34" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.6" />
+<text x="1465" y="1142" text-anchor="middle" fill="#0F172A" font-size="10.8" font-weight="bold">UC-25: Silinemez Denetim</text>
+<text x="1465" y="1157" text-anchor="middle" fill="#334155" font-size="9.6">Günlüğünü İncele</text>
+<circle cx="135" cy="352" r="13" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="2.6"/>
+<line x1="135" y1="365" x2="135" y2="394" stroke="#1E3A8A" stroke-width="2.6"/>
+<line x1="117" y1="376" x2="153" y2="376" stroke="#1E3A8A" stroke-width="2.6"/>
+<line x1="135" y1="394" x2="120" y2="414" stroke="#1E3A8A" stroke-width="2.6"/>
+<line x1="135" y1="394" x2="150" y2="414" stroke="#1E3A8A" stroke-width="2.6"/>
+<rect x="23.0" y="420" width="224" height="134" rx="8" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="2"/>
+<rect x="23.0" y="420" width="224" height="34" rx="7" fill="#1E3A8A"/>
+<text x="135" y="436" text-anchor="middle" fill="#FFFFFF" font-size="12.2" font-weight="bold">Sistem / Okul Yöneticisi</text>
+<text x="135" y="449" text-anchor="middle" fill="#E2E8F0" font-size="10">(admin)</text>
+<text x="33.0" y="472" fill="#1E293B" font-size="10.3">• Okul → Alan → Kategori → Sınıf</text>
+<text x="33.0" y="491" fill="#1E293B" font-size="10.3">• Üst İstatistik &amp; Sekmeli Panel</text>
+<text x="33.0" y="510" fill="#1E293B" font-size="10.3">• Tek Adımda Öğrenci+Veli Kaydı</text>
+<text x="33.0" y="529" fill="#1E293B" font-size="10.3">• Atama, Rapor, CSV, Audit Log</text>
+<circle cx="135" cy="867" r="13" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.6"/>
+<line x1="135" y1="880" x2="135" y2="909" stroke="#0F766E" stroke-width="2.6"/>
+<line x1="117" y1="891" x2="153" y2="891" stroke="#0F766E" stroke-width="2.6"/>
+<line x1="135" y1="909" x2="120" y2="929" stroke="#0F766E" stroke-width="2.6"/>
+<line x1="135" y1="909" x2="150" y2="929" stroke="#0F766E" stroke-width="2.6"/>
+<rect x="23.0" y="935" width="224" height="134" rx="8" fill="#FFFFFF" stroke="#0F766E" stroke-width="2"/>
+<rect x="23.0" y="935" width="224" height="34" rx="7" fill="#0F766E"/>
+<text x="135" y="951" text-anchor="middle" fill="#FFFFFF" font-size="12.2" font-weight="bold">Koordinatör Öğretmen</text>
+<text x="135" y="964" text-anchor="middle" fill="#E2E8F0" font-size="10">(teacher)</text>
+<text x="33.0" y="987" fill="#1E293B" font-size="10.3">• Sınıf Tablosu &amp; Öğrenci History</text>
+<text x="33.0" y="1006" fill="#1E293B" font-size="10.3">• Haftalık Rapor Onay / Düzeltme</text>
+<text x="33.0" y="1025" fill="#1E293B" font-size="10.3">• İşletme Ziyareti &amp; Okul Puanı</text>
+<text x="33.0" y="1044" fill="#1E293B" font-size="10.3">• İnsan İncelemesi &amp; CSV Rapor</text>
+<circle cx="1785" cy="482" r="13" fill="#FFFFFF" stroke="#B45309" stroke-width="2.6"/>
+<line x1="1785" y1="495" x2="1785" y2="524" stroke="#B45309" stroke-width="2.6"/>
+<line x1="1767" y1="506" x2="1803" y2="506" stroke="#B45309" stroke-width="2.6"/>
+<line x1="1785" y1="524" x2="1770" y2="544" stroke="#B45309" stroke-width="2.6"/>
+<line x1="1785" y1="524" x2="1800" y2="544" stroke="#B45309" stroke-width="2.6"/>
+<rect x="1673.0" y="550" width="224" height="134" rx="8" fill="#FFFFFF" stroke="#B45309" stroke-width="2"/>
+<rect x="1673.0" y="550" width="224" height="34" rx="7" fill="#B45309"/>
+<text x="1785" y="566" text-anchor="middle" fill="#FFFFFF" font-size="12.2" font-weight="bold">İşletme Yetkilisi</text>
+<text x="1785" y="579" text-anchor="middle" fill="#E2E8F0" font-size="10">(workplace)</text>
+<text x="1683.0" y="602" fill="#1E293B" font-size="10.3">• Bağlı İşletme Stajyerleri</text>
+<text x="1683.0" y="621" fill="#1E293B" font-size="10.3">• Günlük Yoklama Giriş/Düzeltme</text>
+<text x="1683.0" y="640" fill="#1E293B" font-size="10.3">• Öğrenci Değerlendirme (0–100)</text>
+<text x="1683.0" y="659" fill="#1E293B" font-size="10.3">• Kendi Bildirimleri</text>
+<circle cx="1785" cy="782" r="13" fill="#FFFFFF" stroke="#6D28D9" stroke-width="2.6"/>
+<line x1="1785" y1="795" x2="1785" y2="824" stroke="#6D28D9" stroke-width="2.6"/>
+<line x1="1767" y1="806" x2="1803" y2="806" stroke="#6D28D9" stroke-width="2.6"/>
+<line x1="1785" y1="824" x2="1770" y2="844" stroke="#6D28D9" stroke-width="2.6"/>
+<line x1="1785" y1="824" x2="1800" y2="844" stroke="#6D28D9" stroke-width="2.6"/>
+<rect x="1673.0" y="850" width="224" height="134" rx="8" fill="#FFFFFF" stroke="#6D28D9" stroke-width="2"/>
+<rect x="1673.0" y="850" width="224" height="34" rx="7" fill="#6D28D9"/>
+<text x="1785" y="866" text-anchor="middle" fill="#FFFFFF" font-size="12.2" font-weight="bold">Öğrenci</text>
+<text x="1785" y="879" text-anchor="middle" fill="#E2E8F0" font-size="10">(student)</text>
+<text x="1683.0" y="902" fill="#1E293B" font-size="10.3">• Kendi Staj ve Devam Kayıtları</text>
+<text x="1683.0" y="921" fill="#1E293B" font-size="10.3">• Haftalık Rapor Yazma/Gönderme</text>
+<text x="1683.0" y="940" fill="#1E293B" font-size="10.3">• İşletme Değerlendirme (0–100)</text>
+<text x="1683.0" y="959" fill="#1E293B" font-size="10.3">• Kendi Bildirimleri</text>
+<circle cx="1785" cy="1027" r="13" fill="#FFFFFF" stroke="#15803D" stroke-width="2.6"/>
+<line x1="1785" y1="1040" x2="1785" y2="1069" stroke="#15803D" stroke-width="2.6"/>
+<line x1="1767" y1="1051" x2="1803" y2="1051" stroke="#15803D" stroke-width="2.6"/>
+<line x1="1785" y1="1069" x2="1770" y2="1089" stroke="#15803D" stroke-width="2.6"/>
+<line x1="1785" y1="1069" x2="1800" y2="1089" stroke="#15803D" stroke-width="2.6"/>
+<rect x="1673.0" y="1095" width="224" height="134" rx="8" fill="#FFFFFF" stroke="#15803D" stroke-width="2"/>
+<rect x="1673.0" y="1095" width="224" height="34" rx="7" fill="#15803D"/>
+<text x="1785" y="1111" text-anchor="middle" fill="#FFFFFF" font-size="12.2" font-weight="bold">Veli</text>
+<text x="1785" y="1124" text-anchor="middle" fill="#E2E8F0" font-size="10">(guardian)</text>
+<text x="1683.0" y="1147" fill="#1E293B" font-size="10.3">• 5XXXXXXXXX Tel + Şifre ile Giriş</text>
+<text x="1683.0" y="1166" fill="#1E293B" font-size="10.3">• Bağlı Çocuk(lar) Staj Yeri Özeti</text>
+<text x="1683.0" y="1185" fill="#1E293B" font-size="10.3">• Salt Okunur Devam Sayıları</text>
+<text x="1683.0" y="1204" fill="#1E293B" font-size="10.3">• (Rapor ve Puanlara Erişemez!)</text>
+<rect x="36" y="1234" width="1848" height="98" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+<text x="58" y="1258" fill="#0F172A" font-size="13" font-weight="bold">UML 2.5 Diyagram Gösterimleri (Notasyon) ve Durum Renk Anahtarı</text>
+<ellipse cx="95" cy="1288" rx="36" ry="14" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.6"/>
+<text x="142" y="1292" fill="#1E293B" font-size="11.5">[KOD] Mevcut Uygulamada Çalışan Çekirdek İşlev</text>
+<ellipse cx="475" cy="1288" rx="36" ry="14" fill="#FEF3C7" stroke="#B45309" stroke-width="1.9"/>
+<text x="522" y="1292" fill="#1E293B" font-size="11.5">[HOCA] Çok Okullu &amp; Sıfır Hardcoding Tümden Gelim + Üst İstatistik + Tek Adımda Kayıt</text>
+<ellipse cx="1105" cy="1288" rx="36" ry="14" fill="#FCE7F3" stroke="#BE185D" stroke-width="1.8" stroke-dasharray="5,3"/>
+<text x="1152" y="1292" fill="#1E293B" font-size="11.5">[EK/KOŞULLU] İkinci Veli (N:M) Ekleme</text>
+<line x1="1450" y1="1276" x2="1520" y2="1276" stroke="#334155" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#arrowOpen)"/>
+<text x="1532" y="1280" fill="#1E293B" font-size="11.2">«include» Zorunlu Alt İşlev (Temel → Alt)</text>
+<line x1="1450" y1="1302" x2="1520" y2="1302" stroke="#BE185D" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#arrowExtend)"/>
+<text x="1532" y="1306" fill="#1E293B" font-size="11.2">«extend» Koşullu Genişletme (Genişleten → Temel)</text>
+</svg>

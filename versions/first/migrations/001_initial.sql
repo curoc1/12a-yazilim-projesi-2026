@@ -1,0 +1,58 @@
+CREATE TABLE roles (code TEXT PRIMARY KEY);
+INSERT INTO roles VALUES ('admin'),('teacher'),('workplace'),('student'),('guardian');
+CREATE TABLE users (
+ id INTEGER PRIMARY KEY, role TEXT NOT NULL REFERENCES roles(code),
+ username TEXT NOT NULL COLLATE NOCASE UNIQUE, email TEXT NOT NULL COLLATE NOCASE UNIQUE,
+ password_hash TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1 CHECK(active IN(0,1)),
+ failed_attempts INTEGER NOT NULL DEFAULT 0 CHECK(failed_attempts>=0), locked_until INTEGER,
+ auth_version INTEGER NOT NULL DEFAULT 1, first_login_at INTEGER, last_login_at INTEGER,
+ created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, archived_at INTEGER
+);
+CREATE TABLE students (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL UNIQUE REFERENCES users(id), full_name TEXT NOT NULL, student_no TEXT NOT NULL UNIQUE, class_name TEXT NOT NULL DEFAULT '', department TEXT NOT NULL DEFAULT '', phone TEXT NOT NULL DEFAULT '');
+CREATE TABLE teachers (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL UNIQUE REFERENCES users(id), full_name TEXT NOT NULL, phone TEXT NOT NULL DEFAULT '');
+CREATE TABLE guardians (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL UNIQUE REFERENCES users(id), full_name TEXT NOT NULL, phone TEXT NOT NULL DEFAULT '');
+CREATE TABLE officials (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL UNIQUE REFERENCES users(id), full_name TEXT NOT NULL, phone TEXT NOT NULL DEFAULT '');
+CREATE TABLE workplaces (id INTEGER PRIMARY KEY, name TEXT NOT NULL, address TEXT NOT NULL DEFAULT '', phone TEXT NOT NULL DEFAULT '', sector TEXT NOT NULL DEFAULT '', archived_at INTEGER);
+CREATE TABLE terms (id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE, start_date TEXT NOT NULL, end_date TEXT NOT NULL, archived_at INTEGER, CHECK(start_date<=end_date));
+CREATE TABLE guardian_students (guardian_id INTEGER NOT NULL REFERENCES guardians(id), student_id INTEGER NOT NULL REFERENCES students(id), PRIMARY KEY(guardian_id,student_id));
+CREATE TABLE workplace_users (workplace_id INTEGER NOT NULL REFERENCES workplaces(id), user_id INTEGER NOT NULL REFERENCES users(id), PRIMARY KEY(workplace_id,user_id));
+CREATE TABLE internships (
+ id INTEGER PRIMARY KEY, student_id INTEGER NOT NULL REFERENCES students(id), teacher_id INTEGER NOT NULL REFERENCES teachers(id), workplace_id INTEGER NOT NULL REFERENCES workplaces(id), term_id INTEGER NOT NULL REFERENCES terms(id),
+ start_date TEXT NOT NULL, end_date TEXT NOT NULL, archived_at INTEGER, version INTEGER NOT NULL DEFAULT 1,
+ UNIQUE(student_id,term_id), CHECK(start_date<=end_date)
+);
+CREATE INDEX internship_teacher ON internships(teacher_id);
+CREATE INDEX internship_workplace ON internships(workplace_id);
+CREATE INDEX guardian_student ON guardian_students(student_id);
+CREATE INDEX official_user ON workplace_users(user_id);
+CREATE TABLE attendance (
+ id INTEGER PRIMARY KEY, internship_id INTEGER NOT NULL REFERENCES internships(id), date TEXT NOT NULL,
+ status TEXT NOT NULL CHECK(status IN('present','absent','excused','late')), note TEXT NOT NULL DEFAULT '', recorded_by INTEGER NOT NULL REFERENCES users(id),
+ updated_at INTEGER NOT NULL, archived_at INTEGER, version INTEGER NOT NULL DEFAULT 1, UNIQUE(internship_id,date)
+);
+CREATE TABLE weekly_reports (
+ id INTEGER PRIMARY KEY, internship_id INTEGER NOT NULL REFERENCES internships(id), week_start TEXT NOT NULL, body TEXT NOT NULL,
+ state TEXT NOT NULL DEFAULT 'draft' CHECK(state IN('draft','submitted','correction_requested','approved')), feedback TEXT NOT NULL DEFAULT '', reviewed_by INTEGER REFERENCES users(id),
+ updated_at INTEGER NOT NULL, archived_at INTEGER, version INTEGER NOT NULL DEFAULT 1, UNIQUE(internship_id,week_start)
+);
+CREATE TABLE teacher_visits (id INTEGER PRIMARY KEY, internship_id INTEGER NOT NULL REFERENCES internships(id), teacher_user_id INTEGER NOT NULL REFERENCES users(id), date TEXT NOT NULL, note TEXT NOT NULL, created_at INTEGER NOT NULL);
+CREATE TABLE evaluations (
+ id INTEGER PRIMARY KEY, internship_id INTEGER NOT NULL REFERENCES internships(id), kind TEXT NOT NULL CHECK(kind IN('student','workplace','teacher')),
+ author_id INTEGER NOT NULL REFERENCES users(id), score REAL NOT NULL CHECK(score>=0 AND score<=100), note TEXT NOT NULL DEFAULT '', date TEXT NOT NULL,
+ updated_at INTEGER NOT NULL, version INTEGER NOT NULL DEFAULT 1, UNIQUE(internship_id,kind)
+);
+CREATE TABLE risk_reviews (id INTEGER PRIMARY KEY, internship_id INTEGER NOT NULL REFERENCES internships(id), reviewer_id INTEGER NOT NULL REFERENCES users(id), note TEXT NOT NULL, created_at INTEGER NOT NULL);
+CREATE TABLE notifications (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id), internship_id INTEGER NOT NULL REFERENCES internships(id), kind TEXT NOT NULL, message TEXT NOT NULL, created_at INTEGER NOT NULL, read_at INTEGER);
+CREATE INDEX notification_recipient ON notifications(user_id,read_at);
+CREATE TABLE audit_logs (id INTEGER PRIMARY KEY, actor_id INTEGER REFERENCES users(id), action TEXT NOT NULL, entity TEXT NOT NULL, entity_id INTEGER NOT NULL, before_json TEXT NOT NULL, after_json TEXT NOT NULL, created_at INTEGER NOT NULL);
+CREATE INDEX audit_entity ON audit_logs(entity,entity_id);
+CREATE INDEX attendance_dates ON attendance(date);
+CREATE INDEX weekly_internship ON weekly_reports(internship_id,state);
+CREATE INDEX visits_internship ON teacher_visits(internship_id,date);
+CREATE INDEX evaluations_date ON evaluations(date);
+CREATE INDEX risk_internship ON risk_reviews(internship_id);
+CREATE TRIGGER student_role BEFORE INSERT ON students WHEN (SELECT role FROM users WHERE id=NEW.user_id)!='student' BEGIN SELECT RAISE(ABORT,'invalid profile role'); END;
+CREATE TRIGGER teacher_role BEFORE INSERT ON teachers WHEN (SELECT role FROM users WHERE id=NEW.user_id)!='teacher' BEGIN SELECT RAISE(ABORT,'invalid profile role'); END;
+CREATE TRIGGER guardian_role BEFORE INSERT ON guardians WHEN (SELECT role FROM users WHERE id=NEW.user_id)!='guardian' BEGIN SELECT RAISE(ABORT,'invalid profile role'); END;
+CREATE TRIGGER official_role BEFORE INSERT ON officials WHEN (SELECT role FROM users WHERE id=NEW.user_id)!='workplace' BEGIN SELECT RAISE(ABORT,'invalid profile role'); END;
+CREATE TRIGGER linked_official_role BEFORE INSERT ON workplace_users WHEN (SELECT role FROM users WHERE id=NEW.user_id)!='workplace' BEGIN SELECT RAISE(ABORT,'invalid official role'); END;

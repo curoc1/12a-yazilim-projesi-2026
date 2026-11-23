@@ -1,0 +1,52 @@
+<?php
+declare(strict_types=1);
+namespace STS\Reporting;
+use STS\Infrastructure\{Database,Config};
+use STS\School\AccessPolicy;
+use STS\Domain\{Validate,Problem,ScorePolicy};
+
+final class ReportService
+{
+    private ReportRepository $repository;
+    public function __construct(Database $db,private AccessPolicy $access,private Config $config) { $this->repository=new ReportRepository($db); }
+    public function rows(array $actor,array $filters=[]): array
+    {
+        $this->access->requireRole($actor,['admin','teacher']);
+        $from=($filters['from']??'')!==''?Validate::date($filters['from']):'0001-01-01';
+        $to=($filters['to']??'')!==''?Validate::date($filters['to']):'9999-12-31';
+        if ($from>$to) { throw new Problem('Başlangıç tarihi bitişten sonra olamaz.'); }
+        $status=Validate::text($filters['status']??'','Devam durumu',20,false);
+        if (!in_array($status,['','present','absent','late','excused'],true)) { throw new Problem('Geçersiz devam filtresi.'); }
+        $result=[];
+        foreach ($this->access->list($actor,$filters) as $placement) {
+            $row=[];
+            foreach (['id','student_name','workplace_name','teacher_name','term_name','class_name'] as $key) { $row[$key]=$placement[$key]; }
+            $m=$this->repository->metrics((int)$placement['id'],$from,$to,$status);
+            $row=array_merge($row,$m);
+            $row['risk_signal']=$m['days_absent']>0?'Kayıtlı devamsızlık: '.$m['days_absent'].'; insan incelemesi önerilir.':'Kayıtlı devamsızlık yok.';
+            foreach (['workplace_score'=>'İşletme puanı','teacher_score'=>'Okul puanı'] as $key=>$label) {
+                if ($m[$key]!==null && $m[$key]<50) { $row['risk_signal'].=' 50 altında değerlendirme (öneri eşiği): '.$label.'.'; }
+            }
+            $row['illustrative_grade']=$this->config->showIllustrativeGrade && $m['workplace_score']!==null && $m['teacher_score']!==null?ScorePolicy::illustrative($m['workplace_score'],$m['teacher_score'],$this->config->workplaceWeight,$this->config->schoolWeight):null;
+            $result[]=$row;
+        }return $result;
+    }
+    public function filterOptions(array $actor): array
+    {
+        $this->access->requireRole($actor,['admin','teacher']);
+        $options=['students'=>[],'teachers'=>[],'workplaces'=>[],'terms'=>[]];
+        foreach ($this->access->list($actor,['archived'=>'all']) as $p) {
+            $options['students'][(int)$p['student_id']]=$p['student_name'].(($p['student_no']??'')!==''?' · '.$p['student_no']:'');
+            $options['teachers'][(int)$p['teacher_id']]=$p['teacher_name'];
+            $options['workplaces'][(int)$p['workplace_id']]=$p['workplace_name'];
+            $options['terms'][(int)$p['term_id']]=$p['term_name'];
+        }
+        return $options;
+    }
+    public function csv(array $actor,array $filters=[]): string
+    {
+        $rows=$this->rows($actor,$filters);
+        $headers=['Staj','Öğrenci','İşletme','Öğretmen','Dönem','Sınıf','Geldi','Gelmedi','İzinli','Geç','Sunulan rapor','Onaylı rapor','Ziyaret','İşletme puanı','Öğrenci puanı','Okul puanı','İnceleme göstergesi','Örnek ağırlıklı puan (resmî değil)'];
+        return Csv::encode($headers,array_map('array_values',$rows));
+    }
+}
