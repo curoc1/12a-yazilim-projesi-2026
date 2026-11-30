@@ -5,7 +5,7 @@ require dirname(__DIR__) . '/bootstrap.php';
 
 use STS\Application;
 use STS\Domain\PasswordGenerator;
-use STS\Infrastructure\Database;
+use STS\Infrastructure\{Database, GmailSmtp};
 
 try {
     $command = $argv[1] ?? 'help';
@@ -17,6 +17,7 @@ try {
         echo "  bin/console.php backup <hedef_dosya>\n";
         echo "  bin/console.php restore <kaynak_dosya> [hedef_dosya]\n";
         echo "  bin/console.php check\n";
+        echo "  bin/console.php automation-dispatch\n";
         exit(0);
     }
 
@@ -309,6 +310,14 @@ try {
             $dest = $argv[3] ?? ($app->config->runtime . '/restored-' . $app->clock->now() . '.sqlite');
             Database::restore((string) $argv[2], (string) $dest);
             echo "Yedek izole hedefe geri yüklendi ve doğrulandı: " . $dest . "\n";
+            break;
+
+        case 'automation-dispatch':
+            if ($app->db->one("SELECT id FROM automation_mail_queue WHERE state IN ('queued','sending') LIMIT 1") !== null) {
+                $smtp = GmailSmtp::fromPasswordFile($app->config->smtpPasswordFile(), $app->config->root . '/public');
+                $totals = $app->automation->dispatch($smtp->sendFormattedMessage(...));
+                echo 'Otomasyon gönderim sonucu: ' . json_encode($totals, JSON_THROW_ON_ERROR) . "\n";
+            }
             break;
 
         case 'check':

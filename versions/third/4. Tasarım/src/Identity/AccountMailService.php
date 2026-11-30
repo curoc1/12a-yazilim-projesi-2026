@@ -171,7 +171,7 @@ final class AccountMailService
             'email' => $ctx['email'],
             'phone' => $ctx['phone'],
             'plain_password' => $plainPassword,
-            'site_url' => $this->accountLoginUrl(),
+            'site_url' => Config::accountLoginUrl(),
         ]);
 
     }
@@ -205,7 +205,7 @@ final class AccountMailService
             if ($this->sender !== null) {
                 ($this->sender)($recipient, $msg['subject'], $msg['body'], $ctx, $kind, $plainPassword);
             } else {
-                $smtp = GmailSmtp::fromPasswordFile($this->resolvePasswordFilePath(), $this->config->root . '/public');
+                $smtp = GmailSmtp::fromPasswordFile($this->config->smtpPasswordFile(), $this->config->root . '/public');
                 $smtp->sendFormattedMessage($recipient, $msg['subject'], $msg['body']);
             }
         } catch (Problem $e) {
@@ -253,7 +253,7 @@ final class AccountMailService
         try {
             if ($this->sender === null) {
                 // An unavailable credential file should not cause a password reset.
-                GmailSmtp::fromPasswordFile($this->resolvePasswordFilePath(), $this->config->root . '/public');
+                GmailSmtp::fromPasswordFile($this->config->smtpPasswordFile(), $this->config->root . '/public');
             }
             $plain = $admin->resetPassword($actor, $targetUserId);
             $message = $this->buildMessage($ctx, $kind, $plain);
@@ -282,28 +282,6 @@ final class AccountMailService
             'status' => $e->status,
             'stats' => $this->mailLogs->statsForUser($targetUserId),
         ];
-    }
-
-    private function accountLoginUrl(): string
-    {
-        $url = getenv('STS_ACCOUNT_LOGIN_URL', true);
-        if (is_string($url) && preg_match('#^https://(?:[a-z0-9-]+\.)*stajtakipsistemi\.com/login$#D', $url) === 1) {
-            return $url;
-        }
-
-        return 'https://stajtakipsistemi.com/login';
-    }
-
-    private function resolvePasswordFilePath(): string
-    {
-        $envPath = getenv('STS_SMTP_APP_PASSWORD_FILE', true);
-        if (is_string($envPath) && $envPath !== '') {
-            return $envPath;
-        }
-        if ($this->config->runtime === $this->config->root . '/runtime/production') {
-            return ''; // Set STS_SMTP_APP_PASSWORD_FILE in your private environment.
-        }
-        return '';
     }
 
     private function recordOutcome(

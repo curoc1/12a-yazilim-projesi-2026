@@ -7,7 +7,7 @@
     const skeleton = panel.querySelector('[data-audit-skeleton]');
     const error = panel.querySelector('[data-audit-error]');
     const status = form.querySelector('[data-audit-status]');
-    const textInputs = '#audit-q, #audit-actor';
+    const textInputs = 'input[type="text"], input[type="search"]';
     let delay;
     let request;
 
@@ -61,6 +61,9 @@
                     field.value = nextForm.elements.namedItem(field.name).value;
                 }
             }
+            const summary = document.querySelector('[data-log-summary]');
+            const nextSummary = page.querySelector('[data-log-summary]');
+            if (summary && nextSummary) summary.replaceChildren(...nextSummary.childNodes);
             content.replaceChildren(...nextContent.childNodes);
             panel.querySelector('[data-audit-footer]').replaceWith(nextFooter);
             form.querySelector('[data-audit-clear]').href = nextForm.querySelector('[data-audit-clear]').href;

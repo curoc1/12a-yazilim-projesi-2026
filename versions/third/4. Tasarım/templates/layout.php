@@ -25,6 +25,7 @@ if ($actor !== null) {
     }
     $navigation['notifications'] = ['/notifications', 'Bildirimler', 'bell'];
     if ($role === 'admin') {
+        $navigation['automation'] = ['/admin/automations', 'Otomasyon', 'bolt'];
         $navigation['audit'] = [$auditNavUrl ?? '/admin/audit', 'Denetim Günlüğü', 'book'];
     }
 }
@@ -38,9 +39,9 @@ $homeUrl = ($actor['role'] ?? '') === 'admin' ? '/schools' : '/';
     <title><?= $e($title) ?> — Staj Takip Sistemi</title>
     <link rel="icon" type="image/png" href="/assets/sts-logo-icon.png">
     <link rel="apple-touch-icon" href="/assets/sts-logo-icon.png">
-    <link rel="stylesheet" href="/assets/app.css?v=v3-1124">
+    <link rel="stylesheet" href="/assets/app.css?v=design4-main-2">
     <link rel="stylesheet" href="/assets/design-2.css?v=bilgi-1">
-    <link rel="stylesheet" href="/assets/design-4.css?v=3">
+    <link rel="stylesheet" href="/assets/design-4.css?v=4">
     <link rel="stylesheet" href="/assets/account-mail.css">
     <script src="/assets/app.js?v=akiscilik-1" defer></script>
     <script src="/assets/sidebar.js?v=3" defer></script>
@@ -52,9 +53,13 @@ $homeUrl = ($actor['role'] ?? '') === 'admin' ? '/schools' : '/';
     <?php if (!empty($flash['remaining_seconds'])): ?>
         <script src="/assets/mail-cooldown.js" defer></script>
     <?php endif; ?>
-    <?php if ($screen === 'audit'): ?>
+    <?php if (in_array($screen, ['audit', 'automation_logs'], true)): ?>
         <link rel="stylesheet" href="/assets/audit-live.css">
-        <script src="/assets/audit-live.js" defer></script>
+        <script src="/assets/audit-live.js?v=automation-main" defer></script>
+    <?php endif; ?>
+    <?php if (in_array($screen, ['automations', 'automation_logs'], true)): ?>
+        <link rel="stylesheet" href="/assets/automation.css?v=design4">
+        <script src="/assets/automation.js?v=design4" defer></script>
     <?php endif; ?>
 </head>
 <body class="<?= $actor === null ? 'page-auth' : 'page-app screen-' . $e($screen) . ($showSchoolExplorer ? ' with-tree' : '') ?>"

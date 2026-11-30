@@ -15,6 +15,7 @@ $entityLabels = [
     'attendance' => 'Devam kaydı', 'weekly' => 'Haftalık rapor', 'evaluation' => 'Değerlendirme',
     'visit' => 'Ziyaret', 'risk_review' => 'İnceleme',
     'mail' => 'E-posta', 'report' => 'Rapor',
+    'automation_rule' => 'Otomasyon kuralı', 'automation_delivery' => 'Otomasyon gönderimi',
 ];
 $actionLabels = [
     'bootstrap_admin' => 'Yönetici hesabı açıldı', 'login_succeeded' => 'Giriş başarılı',
@@ -27,6 +28,11 @@ $actionLabels = [
     'official_linked' => 'Yetkili bağlandı', 'official_unlinked' => 'Yetkili bağlantısı kaldırıldı',
     'weekly_submit' => 'İncelemeye gönderildi', 'weekly_approve' => 'Onaylandı',
     'weekly_correction' => 'Düzeltme istendi', 'risk_reviewed' => 'İnceleme kaydedildi',
+    'automation_rule_saved' => 'Otomasyon kuralı kaydedildi',
+    'automation_rule_enabled' => 'Otomasyon kuralı etkinleştirildi',
+    'automation_rule_paused' => 'Otomasyon kuralı duraklatıldı',
+    'automation_rule_archived' => 'Otomasyon kuralı arşivlendi',
+    'automation_retry_queued' => 'Otomasyon gönderimi yeniden sıraya alındı',
     'mail_sent' => 'E-posta gönderildi', 'mail_failed' => 'E-posta gönderilemedi',
     'mail_blocked' => 'E-posta hız sınırı', 'report_exported' => 'Rapor dışa aktarıldı',
 ];
@@ -42,6 +48,7 @@ $categoryLabels = [
     'internship' => 'Staj / Nakil',
     'tracking' => 'Devam / Rapor / Ziyaret',
     'mail' => 'E-posta',
+    'automation' => 'Otomasyon',
     'user' => 'Giriş / Hesap',
     'school' => 'Okul / Alan / Dönem',
     'report' => 'Rapor Dışa Aktarım',

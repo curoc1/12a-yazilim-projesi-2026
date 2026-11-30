@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace STS\Http;
 
 use STS\Application;
+use STS\Automation\Automation;
 use STS\Domain\{PasswordGenerator, Problem, Validate};
 use STS\Infrastructure\{GmailSmtp, TeacherMailRateLimit};
 
@@ -833,10 +834,91 @@ final class Kernel
             );
             $this->session->flash('success', 'Oturum tercihleri kaydedildi.');
             $returnUrl = $this->safeBackUrl();
-            if (preg_match('#^/(?:schools(?:/[0-9]+)?|(?:departments|classes|students|internships)/[0-9]+|admin/audit|reports|notifications)(?:\?[^\r\n]*)?$#D', $returnUrl) !== 1) {
+            if (preg_match('#^/(?:schools(?:/[0-9]+)?|(?:departments|classes|students|internships)/[0-9]+|admin/(?:audit|automations(?:/logs)?)|reports|notifications)(?:\?[^\r\n]*)?$#D', $returnUrl) !== 1) {
                 $returnUrl = '/schools';
             }
             $this->redirect($returnUrl);
+            return;
+        }
+
+        if ($path === '/admin/automations/logs') {
+            $this->app->access->requireRole($actor, ['admin']);
+            if ($method === 'GET') {
+                $this->html($this->renderer->render('automation_logs', [
+                    'title' => 'Otomasyon Günlüğü', 'activeNav' => 'automation',
+                    'log' => $this->app->automation->logs($_GET),
+                    'ruleOptions' => $this->app->automation->logRules(),
+                ], $actor));
+                return;
+            }
+            if ($method === 'POST') {
+                try {
+                    $this->app->automation->retry(Validate::id($_POST['id'] ?? null), (int) $actor['id']);
+                    $this->session->flash('success', 'Gönderim yeniden sıraya alındı.');
+                } catch (Problem $error) {
+                    $this->session->flash('error', $error->getMessage());
+                }
+                // Keep the list filters without allowing a redirect outside the log.
+                $query = parse_url($this->safeBackUrl(), PHP_URL_QUERY);
+                $this->redirect($path . (is_string($query) && !preg_match('/[\r\n]/', $query) ? '?' . $query : ''));
+                return;
+            }
+            $this->methodNotAllowed();
+            return;
+        }
+
+        if ($path === '/admin/automations') {
+            $this->app->access->requireRole($actor, ['admin']);
+            if ($method === 'GET') {
+                $editing = null;
+                if (isset($_GET['edit'])) {
+                    $editing = $this->app->automation->rule(Validate::id($_GET['edit']));
+                    if ($editing['archived_at'] !== null) throw new Problem('Bu kural arşivlenmiş.', 404);
+                }
+                $this->html($this->renderer->render('automations', [
+                    'title' => 'Otomasyon',
+                    'activeNav' => 'automation',
+                    'events' => Automation::EVENTS,
+                    'rules' => $this->app->automation->rules(),
+                    'schoolOptions' => $this->app->schoolRepository->listSchools(),
+                    'scopeOptions' => $this->app->automation->scopeOptions(),
+                    'selectedScopeIds' => $editing === null ? [] : $this->app->automation->scopeIds((int) $editing['id']),
+                    'selectedSchoolIds' => $editing === null ? [] : $this->app->automation->schoolIds((int) $editing['id']),
+                    'deliveries' => $this->app->automation->history(5),
+                    'editing' => $editing,
+                ], $actor));
+                return;
+            }
+            if ($method === 'POST') {
+                $id = ($_POST['id'] ?? '') === '' ? null : Validate::id($_POST['id']);
+                $action = $_POST['operation'] ?? '';
+                if ($action === 'save') {
+                    try {
+                        $this->app->automation->save($id, $_POST, (int) $actor['id']);
+                    } catch (Problem $error) {
+                        if ($error->status === 404) throw $error;
+                        $this->session->flashOldInput($path, $_POST);
+                        $this->session->flash('error', $error->getMessage());
+                        $this->redirect($path . ($id === null ? '' : '?edit=' . $id) . '#rule-editor');
+                        return;
+                    }
+                    $message = 'Kural taslak olarak kaydedildi. Hazır olduğunda Etkinleştir’e basın.';
+                } elseif ($id !== null && in_array($action, ['enable', 'pause', 'archive'], true)) {
+                    if ($action === 'archive') {
+                        $this->app->automation->archive($id, (int) $actor['id']);
+                        $message = 'Kural arşivlendi. Gönderim geçmişi saklandı.';
+                    } else {
+                        $this->app->automation->setEnabled($id, $action === 'enable', (int) $actor['id']);
+                        $message = $action === 'enable' ? 'Kural etkin. Bundan sonraki olaylar izlenecek.' : 'Kural durduruldu.';
+                    }
+                } else {
+                    throw new Problem('Geçersiz otomasyon işlemi.');
+                }
+                $this->session->flash('success', $message);
+                $this->redirect($path . '#rules');
+                return;
+            }
+            $this->methodNotAllowed();
             return;
         }
 

@@ -8,7 +8,7 @@ use STS\Domain\Problem;
 final class GmailSmtp
 {
     private const HOST = 'smtp.gmail.com';
-    private const ACCOUNT = 'sender@example.test';
+    private const ACCOUNT = 'stajtakipsistemidestek@gmail.com';
     private const SITE = 'stajtakipsistemi.com';
 
     private function __construct(#[\SensitiveParameter] private readonly string $password) {}
@@ -181,7 +181,13 @@ final class GmailSmtp
             $this->command($socket, 'MAIL FROM:<' . self::ACCOUNT . '>', [250], $deadline);
             $this->command($socket, 'RCPT TO:<' . $recipient . '>', [250, 251], $deadline);
             $this->command($socket, 'DATA', [354], $deadline);
-            $this->command($socket, $message, [250], $deadline);
+            try {
+                $this->command($socket, $message, [250], $deadline);
+            } catch (SmtpRejected $error) {
+                throw $error;
+            } catch (\Throwable $error) {
+                throw new SmtpDeliveryUncertain('SMTP teslim sonucu doğrulanamadı.', 0, $error);
+            }
             @fwrite($socket, "QUIT\r\n");
         } finally {
             fclose($socket);
@@ -249,8 +255,14 @@ final class GmailSmtp
             $this->setTimeout($socket, $deadline);
             $line = @fgets($socket, 513);
             if ($line === false || preg_match('/\A([0-9]{3})([- ]?)[^\r\n]*\r\n\z/', $line, $match) !== 1
-                || !in_array((int) $match[1], $expected, true) || ($code !== null && $match[1] !== $code)) {
+                || ($code !== null && $match[1] !== $code)) {
                 throw new \RuntimeException('SMTP rejected the request or did not respond.');
+            }
+            if (!in_array((int) $match[1], $expected, true)) {
+                if (in_array($match[1][0], ['4', '5'], true)) {
+                    throw new SmtpRejected('SMTP rejected the request.');
+                }
+                throw new \RuntimeException('Unexpected SMTP response.');
             }
             $code = $match[1];
             if ($match[2] !== '-') {

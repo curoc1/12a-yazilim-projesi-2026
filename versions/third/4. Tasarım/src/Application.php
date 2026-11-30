@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace STS;
 
+use STS\Automation\Automation;
 use STS\Identity\{AccountMailService, AdminService, AuthService, UserRepository};
 use STS\Infrastructure\{Audit, Config, Database, MailLogRepository, Notifications};
 use STS\Reporting\ReportService;
@@ -14,6 +15,7 @@ final class Application
 {
     public readonly Database $db;
     public readonly Audit $audit;
+    public readonly Automation $automation;
     public readonly Notifications $notifications;
     public readonly MailLogRepository $mailLogs;
     public readonly UserRepository $userRepository;
@@ -35,8 +37,9 @@ final class Application
         umask(0077);
         $this->db = new Database($config->dbPath);
         $this->db->migrate($config->root . '/migrations', $clock);
-        $this->audit = new Audit($this->db, $clock);
-        $this->studentPhotos = new StudentPhotos($this->db, $this->audit, $config->root);
+        $this->automation = new Automation($this->db, $clock);
+        $this->audit = new Audit($this->db, $clock, $this->automation);
+        $this->studentPhotos = new StudentPhotos($this->db, $this->audit, $config);
         $this->schoolRepository = new SchoolRepository($this->db);
         $this->userRepository = new UserRepository($this->db);
         $this->mailLogs = new MailLogRepository($this->db);

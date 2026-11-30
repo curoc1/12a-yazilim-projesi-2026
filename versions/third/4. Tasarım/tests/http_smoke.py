@@ -228,6 +228,15 @@ def run_suite() -> int:
 
         check("Admin real-cookie login + 5-screen Tümden Gelim navigation", t_admin_five_screens)
 
+        def t_automation_logs_access():
+            assert HttpClient(base_url).get("/admin/automations/logs")[0] == 303
+            status, _, html = admin_client.get("/admin/automations/logs?per_page=20&state=failed")
+            assert status == 200 and 'data-per-page="20"' in html and "Saatlik kota" in html
+            assert admin_client.post("/admin/automations/logs", {"id": "1"})[0] == 403
+            assert admin_client.get("/admin/automations/logs?from=2026-11-30&to=2026-11-01")[0] == 422
+
+        check("Automation log is admin-only, validates filters and protects retries with CSRF", t_automation_logs_access)
+
         def t_teacher_enrollment_mail():
             teachers_tab = "/departments/1?tab=teachers"
             st, _, html = admin_client.get(teachers_tab)

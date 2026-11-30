@@ -1,16 +1,18 @@
 # 4. Tasarım
 
-Önizleme: https://tasarim4.stajtakipsistemi.com
+Staj Takip Sistemi’nin ana yayını [stajtakipsistemi.com](https://stajtakipsistemi.com/login) ve [www.stajtakipsistemi.com](https://www.stajtakipsistemi.com/login) adreslerinden açılır.
 
-Çalışma veritabanı ayrı bir servis dizinindedir. Test: `./bin/test`.
+Yöneticiler **Otomasyon** menüsünde okul, alan ve sınıf kapsamı seçerek kurallar oluşturabilir. **Otomasyon Günlüğü** gönderimleri filtrelemeyi ve yeniden denenebilir hataları kuyruğa almayı sağlar.
 
-Öğrenci profil fotoğraflarını işlemek için bu klasörde Python 3.11 veya üstü ve Pillow kullanılır.
+## Çalıştırma
+
+PHP ve HTTP testleri için `./bin/test` çalıştırın. Profil fotoğrafı işleme için Python 3.11 veya üstü ve Pillow gerekir.
 
 ```bash
 uv venv .photo-venv
 uv pip install --python .photo-venv/bin/python Pillow==13.0.0
 ```
 
+PHP-FPM süreç başlatmayı kapatıyorsa `bin/normalize-profile-photo.py --socket` yardımcısını `STS_RUNTIME` altındaki özel `profile-photo.sock` soketine bağlayın. Soket yalnızca uygulama kullanıcısına açık olmalıdır.
 
-## Public repository snapshot
-Runtime databases, sessions, backups, production configuration and SMTP credentials are excluded. The SMTP account is a placeholder; configure your own sender and private password file before mail deployment. Do not run this snapshot over the live installation.
+Otomasyon kuyruğunu işlemek için aynı çalışma diziniyle `bin/php bin/console.php automation-dispatch` komutunu periyodik çalıştırın. Gönderim için `STS_SMTP_APP_PASSWORD_FILE` değişkeniyle veya `STS_RUNTIME/smtp-password` üzerinden web kökü dışında, izinleri `0600` olan SMTP parola dosyasını belirtin. E-postalardaki giriş adresini `STS_ACCOUNT_LOGIN_URL` belirler.

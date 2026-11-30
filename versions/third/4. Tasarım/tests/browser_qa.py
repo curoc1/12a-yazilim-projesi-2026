@@ -13,6 +13,7 @@ import json
 import os
 import shutil
 import socket
+import sqlite3
 import subprocess
 import sys
 import time
@@ -836,6 +837,81 @@ const { chromium } = require('playwright');
             await page.setViewportSize({width: 1440, height: 900});
         }
         results.checks.push({name: 'Student and teacher password resend show the recipient and reset impact', ok: true, detail: 'both roles use the guarded confirmation panel'});
+        await checkBothViewports(page, '/admin/automations', 'Automation editor', '15_automations.png', '16_automations_mobile.png');
+        await page.getByRole('button', {name: 'Ayarlar', exact: true}).click();
+        await page.locator('form[action="/admin/navigation-settings"] button[type="submit"]').click();
+        await page.getByText('Oturum tercihleri kaydedildi.').waitFor();
+        if (new URL(page.url()).pathname !== '/admin/automations') throw new Error('Saving preferences left the automation page');
+        results.checks.push({name: 'Navigation preferences return to Automation', ok: true, detail: 'settings stay on the active admin page'});
+        await page.getByLabel('Kural adı').fill('Devamsızlığı öğretmene bildir');
+        await page.getByLabel('Olay', {exact: true}).selectOption('attendance_absent');
+        await page.getByLabel('Okul', {exact: true}).selectOption('1');
+        await page.locator('#automation-scope-type').selectOption('class');
+        const classChoices = page.locator('[data-scope-list="class"]').getByRole('checkbox');
+        await classChoices.first().check();
+        await classChoices.nth(1).check();
+        if (!(await page.locator('[data-preview-scope]').textContent()).includes('12/')) throw new Error('Class scope not in preview');
+        await page.setViewportSize({width:390,height:844});
+        await assertNoOverflow(page, 'Automation with selected class scope', '390x844');
+        await page.setViewportSize({width:1440,height:900});
+        await page.getByRole('checkbox', {name: /İlgili öğretmen/}).check();
+        await page.getByLabel('Ek mesaj (isteğe bağlı)').fill('Lütfen yoklamaya bakın.');
+        await page.getByText('Staj Takip Sistemi · Öğrenci gelmedi olarak işaretlendi').waitFor();
+        await page.getByRole('button', {name: 'Taslak kaydet'}).click();
+        const rule = page.locator('.automation-rule').filter({hasText: 'Devamsızlığı öğretmene bildir'});
+        await rule.getByRole('button', {name: 'Etkinleştir'}).click();
+        await rule.getByRole('button', {name: 'Duraklat'}).waitFor();
+        await rule.getByRole('button', {name: 'Duraklat'}).click();
+        await rule.getByRole('link', {name: 'Düzenle'}).click();
+        if (await page.locator('[data-scope-list="class"] input:checked').count() !== 2) throw new Error('Class scope was lost on edit');
+        if (await page.getByLabel('Ek mesaj (isteğe bağlı)').inputValue() !== 'Lütfen yoklamaya bakın.') {
+            throw new Error('Saved automation contents were lost');
+        }
+        await rule.getByRole('button', {name: 'Arşivle'}).click();
+        await rule.waitFor({state: 'detached'});
+        results.checks.push({name: 'Automation compose, preview, enable, pause, edit and archive', ok: true, detail: 'admin rule lifecycle'});
+        await page.goto(baseUrl + '/admin/automations');
+        if (await page.locator('.automation-recent__list li').count() !== 5) throw new Error('Expected only five recent deliveries');
+        await page.getByLabel('Kural adı').fill('İki okula gönder');
+        await page.getByLabel('Olay', {exact: true}).selectOption('student_created');
+        await page.locator('#automation-scope-type').selectOption('schools');
+        const schools = page.locator('[data-scope-list="schools"]').getByRole('checkbox');
+        await schools.nth(0).check();
+        await schools.nth(1).check();
+        await page.getByRole('checkbox', {name: /Okul yöneticileri/}).check();
+        if (!(await page.getByRole('checkbox', {name: /İlgili işletme/}).isDisabled())) throw new Error('Invalid recipient available for student enrollment');
+        await page.getByRole('button', {name: 'Taslak kaydet'}).click();
+        await page.locator('.automation-rule').filter({hasText:'İki okula gönder'}).getByText(/İkinci test okulu/).waitFor();
+
+        await page.getByRole('navigation', {name: 'Otomasyon bölümleri'}).getByRole('link', {name: 'Otomasyon Günlüğü'}).click();
+        await page.waitForURL(u => u.pathname === '/admin/automations/logs');
+        await checkBothViewports(page, '/admin/automations/logs', 'Automation delivery log', '17_automation_logs.png', '18_automation_logs_mobile.png');
+        const deliveries = page.locator('.automation-log__table tbody tr');
+        await page.getByRole('link', {name:'Sayfa başına 20 kayıt'}).click();
+        await page.waitForURL(u => u.searchParams.get('per_page') === '20');
+        if (await deliveries.count() !== 20) throw new Error('Automation log page size did not apply');
+        await page.getByRole('link', {name:'Sonraki sayfa'}).click();
+        await page.waitForURL(u => u.searchParams.get('page') === '2');
+        const slow = url => url.pathname === '/admin/automations/logs' && url.searchParams.has('q');
+        let release;
+        const gate = new Promise(resolve => { release = resolve; });
+        await page.route(slow, async route => { await gate; await route.continue(); });
+        try {
+            await page.getByLabel('Alıcı veya konu ara').fill('Benzersiz deneme');
+            await page.locator('[data-audit-skeleton]').waitFor({state:'visible'});
+        } finally {
+            release();
+        }
+        await page.waitForURL(u => u.searchParams.get('q') === 'Benzersiz deneme');
+        await page.unroute(slow);
+        await page.getByLabel('Durum', {exact:true}).selectOption('failed');
+        await page.waitForURL(u => u.searchParams.get('state') === 'failed');
+        if (await deliveries.count() !== 1) throw new Error('Automation log search and state filter did not combine');
+        await page.getByRole('button', {name: 'Yeniden dene'}).click();
+        await page.getByText('Gönderim yeniden sıraya alındı.').waitFor();
+        await page.getByRole('link', {name: 'Filtreleri temizle'}).click();
+        await page.waitForURL(u => !u.searchParams.has('q') && !u.searchParams.has('state') && u.searchParams.get('per_page') === '20');
+        results.checks.push({name:'Automation log live filters, pagination, shimmer and retry', ok:true, detail:'only the confirmed failure was requeued'});
         await adminCtx.close();
 
         // ─── Context 2: Guardian Login via 5061234567 -> Multi-Child Dashboard ───
@@ -988,6 +1064,9 @@ const { chromium } = require('playwright');
         if (await sPage.locator('[data-open-navigation-settings], #school-explorer').count()) {
             throw new Error('Admin navigation controls shown for student');
         }
+        if (await sPage.getByRole('link', {name: 'Otomasyon'}).count()) throw new Error('Non-admin sees automation');
+        const deniedLog = await stuCtx.request.get(baseUrl + '/admin/automations/logs');
+        if (deniedLog.status() !== 403) throw new Error('Non-admin accessed automation logs');
         sLabelRef.current = 'student /';
         await checkBothViewports(sPage, '/', 'Student Dashboard /');
 
@@ -1046,6 +1125,20 @@ def main() -> int:
         )
         print(seed.stdout.strip())
         creds = json.loads((RUNTIME_DIR / "demo-credentials.json").read_text(encoding="utf-8"))
+
+        with sqlite3.connect(RUNTIME_DIR / 'sts.sqlite') as db:
+            now = int(time.time())
+            db.execute("INSERT INTO schools(name,created_at) VALUES('İkinci test okulu',?)", (now,))
+            audit_id = db.execute('SELECT MIN(id) FROM audit_logs').fetchone()[0]
+            rule = db.execute(
+                "INSERT INTO automation_rules(name,event,recipient_roles,addresses,subject,message,enabled,updated_at) "
+                "VALUES('Günlük testi','student_created','','fixture@example.test','','',1,?)", (now,)
+            ).lastrowid
+            queue = "INSERT INTO automation_mail_queue(rule_id,rule_version,audit_id,recipient,subject,body,state,note,created_at,event_type,retry_safe) VALUES(?,1,?,?,?,'Deneme',?,'',?,'student_created',?)"
+            db.executemany(queue, [
+                (rule, audit_id, f'fixture{index}@example.test', 'Benzersiz deneme konusu' if index == 0 else 'Özet', 'failed' if index == 0 else 'sent', now, int(index == 0))
+                for index in range(24)
+            ])
 
         port = pick_free_port()
         base_url = f"http://127.0.0.1:{port}"

@@ -5,14 +5,14 @@ namespace STS\School;
 
 use PDO;
 use STS\Domain\Problem;
-use STS\Infrastructure\{Audit, Database};
+use STS\Infrastructure\{Audit, Config, Database};
 
 final class StudentPhotos
 {
     private const MAX_UPLOAD = 2 * 1024 * 1024;
     private const MAX_PHOTO = 512 * 1024;
 
-    public function __construct(private Database $db, private Audit $audit, private string $root) {}
+    public function __construct(private Database $db, private Audit $audit, private Config $config) {}
 
     public function exists(int $studentId): bool
     {
@@ -71,18 +71,7 @@ final class StudentPhotos
             throw new Problem('JPG, PNG veya WebP biçiminde bir fotoğraf seçin.', 422);
         }
 
-        $python = $this->root . '/.photo-venv/bin/python';
-        if (!is_executable($python)) {
-            throw new Problem('Fotoğraf işleme şu anda kullanılamıyor.', 503);
-        }
-        $command = ['/usr/bin/timeout', '--kill-after=1s', '8s', $python, '-I', $this->root . '/bin/normalize-profile-photo.py', $path];
-        $process = proc_open($command, [0 => ['file', '/dev/null', 'r'], 1 => ['pipe', 'w'], 2 => ['file', '/dev/null', 'w']], $pipes);
-        if (!is_resource($process)) {
-            throw new Problem('Fotoğraf işleme şu anda kullanılamıyor.', 503);
-        }
-        $jpeg = stream_get_contents($pipes[1], self::MAX_PHOTO + 1);
-        fclose($pipes[1]);
-        $exit = proc_close($process);
+        [$exit, $jpeg] = function_exists('proc_open') ? $this->normalizeWithProcess($path) : $this->normalizeWithSocket($path);
         if ($exit === 2) {
             throw new Problem('En fazla 4096 × 4096 piksel boyutunda, hareketsiz bir fotoğraf seçin.', 422);
         }
@@ -93,5 +82,51 @@ final class StudentPhotos
             throw new Problem('Fotoğraf işlenemedi. Lütfen başka bir fotoğrafla tekrar deneyin.', 503);
         }
         return $jpeg;
+    }
+
+    private function normalizeWithSocket(string $path): array
+    {
+        // The production PHP pool disables process execution; a private socket runs the same encoder.
+        $socket = @stream_socket_client('unix://' . $this->config->runtime . '/profile-photo.sock', timeout: 2);
+        if ($socket === false) {
+            throw new Problem('Fotoğraf işleme şu anda kullanılamıyor.', 503);
+        }
+        stream_set_timeout($socket, 10);
+        try {
+            $input = fopen($path, 'rb');
+            if ($input === false) {
+                throw new Problem('Dosya yüklenemedi. Lütfen tekrar deneyin.', 422);
+            }
+            try {
+                stream_copy_to_stream($input, $socket, self::MAX_UPLOAD + 1);
+            } finally {
+                fclose($input);
+            }
+            stream_socket_shutdown($socket, STREAM_SHUT_WR);
+            $result = stream_get_contents($socket, self::MAX_PHOTO + 2);
+            if (!is_string($result) || $result === '' || stream_get_meta_data($socket)['timed_out']) {
+                return [1, false];
+            }
+            return [ord($result[0]), substr($result, 1)];
+        } finally {
+            fclose($socket);
+        }
+    }
+
+    private function normalizeWithProcess(string $path): array
+    {
+        $python = $this->config->root . '/.photo-venv/bin/python';
+        if (!is_executable($python)) {
+            throw new Problem('Fotoğraf işleme şu anda kullanılamıyor.', 503);
+        }
+        $command = ['/usr/bin/timeout', '--kill-after=1s', '8s', $python, '-I', $this->config->root . '/bin/normalize-profile-photo.py', $path];
+        $process = proc_open($command, [0 => ['file', '/dev/null', 'r'], 1 => ['pipe', 'w'], 2 => ['file', '/dev/null', 'w']], $pipes);
+        if (!is_resource($process)) {
+            throw new Problem('Fotoğraf işleme şu anda kullanılamıyor.', 503);
+        }
+        $jpeg = stream_get_contents($pipes[1], self::MAX_PHOTO + 1);
+        fclose($pipes[1]);
+        $exit = proc_close($process);
+        return [$exit, $jpeg];
     }
 }

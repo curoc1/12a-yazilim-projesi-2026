@@ -8,12 +8,14 @@ require_once __DIR__ . '/domain_and_school.php';
 require_once __DIR__ . '/tracking_and_security.php';
 require_once __DIR__ . '/teacher_enrollment_mail.php';
 require_once __DIR__ . '/v3_backend_enterprise.php';
+require_once __DIR__ . '/automation.php';
 
 $results = [
     runDomainAndSchoolSuite(),
     runTrackingAndSecuritySuite(),
     runTeacherEnrollmentMailSuite(),
     runV3BackendEnterpriseSuite(),
+    runAutomationSuite(),
 ];
 
 $totalPassed = 0;

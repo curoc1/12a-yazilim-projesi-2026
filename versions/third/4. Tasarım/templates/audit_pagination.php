@@ -16,7 +16,7 @@ $firstPageLink = max(1, min($currentPage - 2, $totalPages - 4));
                 <?php endif; ?>
             <?php endforeach; ?>
         </nav>
-        <nav class="audit-footer__pages" aria-label="Denetim günlüğü sayfaları">
+        <nav class="audit-footer__pages" aria-label="<?= $e($paginationLabel ?? 'Denetim günlüğü sayfaları') ?>">
             <?php if ($currentPage > 1): ?>
                 <a class="audit-footer__button audit-footer__arrow" data-audit-page href="<?= $e($buildAuditUrl(['page' => $currentPage - 1])) ?>" aria-label="Önceki sayfa">‹</a>
             <?php else: ?>

@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace STS\Infrastructure;
 
+use STS\Automation\Automation;
 use STS\Shared\Clock;
 
 final class Audit
@@ -22,7 +23,7 @@ final class Audit
         'result', 'row_count', 'filters',
     ];
 
-    public function __construct(private Database $db, private Clock $clock) {}
+    public function __construct(private Database $db, private Clock $clock, private ?Automation $automation = null) {}
 
     public function record(?int $actor, string $action, string $entity, int $id, array $before = [], array $after = []): void
     {
@@ -41,7 +42,7 @@ final class Audit
             return $safe;
         };
 
-        $this->db->execute(
+        $auditId = $this->db->insert(
             'INSERT INTO audit_logs(actor_id, action, entity, entity_id, before_json, after_json, created_at) VALUES(?, ?, ?, ?, ?, ?, ?)',
             [
                 $actor,
@@ -53,5 +54,6 @@ final class Audit
                 $this->clock->now(),
             ]
         );
+        $this->automation?->capture($auditId, $action, $id, $before, $after);
     }
 }

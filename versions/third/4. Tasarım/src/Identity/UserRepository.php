@@ -16,6 +16,7 @@ final class UserRepository
         'internship' => ['internship'],
         'tracking' => ['attendance', 'weekly', 'visit', 'evaluation', 'risk_review'],
         'mail' => ['mail'],
+        'automation' => ['automation_rule', 'automation_delivery'],
         'user' => ['user'],
         'report' => ['report'],
     ];

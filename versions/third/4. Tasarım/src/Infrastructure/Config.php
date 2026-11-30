@@ -119,4 +119,24 @@ final class Config
             cookieSecure: $boolEnv('STS_COOKIE_SECURE', (bool) ($defaults['cookie_secure'] ?? false)),
         );
     }
+
+    public function smtpPasswordFile(): string
+    {
+        $path = getenv('STS_SMTP_APP_PASSWORD_FILE', true);
+        if (is_string($path) && $path !== '') {
+            return $path;
+        }
+
+        return $this->runtime . '/smtp-password';
+    }
+
+    public static function accountLoginUrl(): string
+    {
+        $url = getenv('STS_ACCOUNT_LOGIN_URL', true);
+        if (is_string($url) && preg_match('#^https://(?:[a-z0-9-]+\.)*stajtakipsistemi\.com/login$#D', $url) === 1) {
+            return $url;
+        }
+
+        return 'https://stajtakipsistemi.com/login';
+    }
 }
