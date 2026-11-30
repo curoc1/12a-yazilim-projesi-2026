@@ -855,6 +855,39 @@ const { chromium } = require('playwright');
         await assertNoOverflow(page, 'Automation with selected class scope', '390x844');
         await page.setViewportSize({width:1440,height:900});
         await page.getByRole('checkbox', {name: /İlgili öğretmen/}).check();
+        await page.getByRole('checkbox', {name: /İlgili alanın tüm öğretmenleri/}).check();
+        const picker = page.locator('[data-people-picker]');
+        const peopleSearch = picker.getByRole('searchbox', {name: 'Kişi ara'});
+        const peopleCount = picker.locator('[data-people-count]');
+        const expectCount = async count => {
+            if ((await peopleCount.textContent()).trim() !== count + ' kişi seçildi') throw new Error('Recipient selection counter mismatched');
+        };
+        if (await page.locator('[name="addresses"]').count()) throw new Error('Free email field is still present');
+        await picker.getByLabel('Rol', {exact: true}).selectOption('workplace');
+        if (await picker.locator('[data-person-role="teacher"]:visible').count()) throw new Error('Role filter leaks teachers');
+        await picker.getByLabel('Rol', {exact: true}).selectOption('teacher');
+        if (await picker.getByLabel('Kişilerin okulu').locator('option[value="2"]:enabled').count()) throw new Error('School scope filter ignored');
+        await peopleSearch.fill('secim testi bilisim');
+        if (await picker.locator('[data-person-role="teacher"]:visible').count() !== 8) throw new Error('Turkish name and department search failed');
+        const noEmail = picker.getByRole('checkbox', {name: /Seçim Testi 08/});
+        if (!(await noEmail.isDisabled()) || !(await picker.getByText('E-posta yok', {exact: true}).isVisible())) throw new Error('Missing email recipient is selectable');
+        await picker.getByRole('button', {name: 'Görünenleri seç'}).click();
+        await expectCount(7);
+        await picker.getByRole('button', {name: /Seçim Testi 01.*seçimden çıkar/}).click();
+        await expectCount(6);
+        await peopleSearch.fill('secim07@example.test');
+        if (await picker.locator('[data-person-role="teacher"]:visible').count() !== 1) throw new Error('Email search failed');
+        await expectCount(6);
+        await picker.getByRole('button', {name: 'Seçimi temizle'}).click();
+        await expectCount(0);
+        await peopleSearch.fill('Seçim Testi');
+        await picker.getByRole('button', {name: 'Görünenleri seç'}).click();
+        await expectCount(7);
+        if (!(await page.locator('[data-preview-people]').textContent()).includes('7 kayıtlı kişi')) throw new Error('Missing chosen recipients in preview');
+        if (!(await page.locator('[data-preview-recipient]').textContent()).includes('İlgili alanın tüm öğretmenleri')) throw new Error('Missing department role in preview');
+        await page.setViewportSize({width:390,height:844});
+        await assertNoOverflow(page, 'Automation recipient picker with seven chips', '390x844');
+        await page.setViewportSize({width:1440,height:900});
         await page.getByLabel('Ek mesaj (isteğe bağlı)').fill('Lütfen yoklamaya bakın.');
         await page.getByText('Staj Takip Sistemi · Öğrenci gelmedi olarak işaretlendi').waitFor();
         await page.getByRole('button', {name: 'Taslak kaydet'}).click();
@@ -864,6 +897,9 @@ const { chromium } = require('playwright');
         await rule.getByRole('button', {name: 'Duraklat'}).click();
         await rule.getByRole('link', {name: 'Düzenle'}).click();
         if (await page.locator('[data-scope-list="class"] input:checked').count() !== 2) throw new Error('Class scope was lost on edit');
+        await expectCount(7);
+        await rule.getByText(/7 kayıtlı kişi — Seçim Testi 01/).waitFor();
+        results.checks.push({name: 'Registered recipient picker search, filters, bulk select, removal and edit', ok: true, detail: 'seven active recipients preserved, no-email account disabled'});
         if (await page.getByLabel('Ek mesaj (isteğe bağlı)').inputValue() !== 'Lütfen yoklamaya bakın.') {
             throw new Error('Saved automation contents were lost');
         }
@@ -1129,14 +1165,24 @@ def main() -> int:
         with sqlite3.connect(RUNTIME_DIR / 'sts.sqlite') as db:
             now = int(time.time())
             db.execute("INSERT INTO schools(name,created_at) VALUES('İkinci test okulu',?)", (now,))
+            admin_id, test_hash = db.execute("SELECT id,password_hash FROM users WHERE role='admin'").fetchone()
+            for index in range(1, 9):
+                uid = db.execute(
+                    "INSERT INTO users(role,username,email,password_hash,created_at,updated_at) VALUES('teacher',?,?,?,?,?)",
+                    (f'secim.{index:02}', f'secim{index:02}@example.test' if index < 8 else None, test_hash, now, now),
+                ).lastrowid
+                db.execute(
+                    "INSERT INTO teachers(user_id,school_id,department_id,full_name) VALUES(?,1,1,?)",
+                    (uid, f'Seçim Testi {index:02}'),
+                )
             audit_id = db.execute('SELECT MIN(id) FROM audit_logs').fetchone()[0]
             rule = db.execute(
                 "INSERT INTO automation_rules(name,event,recipient_roles,addresses,subject,message,enabled,updated_at) "
-                "VALUES('Günlük testi','student_created','','fixture@example.test','','',1,?)", (now,)
+                "VALUES('Günlük testi','student_created','admin','','','',1,?)", (now,)
             ).lastrowid
-            queue = "INSERT INTO automation_mail_queue(rule_id,rule_version,audit_id,recipient,subject,body,state,note,created_at,event_type,retry_safe) VALUES(?,1,?,?,?,'Deneme',?,'',?,'student_created',?)"
+            queue = "INSERT INTO automation_mail_queue(rule_id,rule_version,audit_id,recipient,recipient_user_id,subject,body,state,note,created_at,event_type,recipient_role,retry_safe) VALUES(?,1,?,?,?,?,'Deneme',?,'',?,'student_created','admin',?)"
             db.executemany(queue, [
-                (rule, audit_id, f'fixture{index}@example.test', 'Benzersiz deneme konusu' if index == 0 else 'Özet', 'failed' if index == 0 else 'sent', now, int(index == 0))
+                (rule, audit_id, f'fixture{index}@example.test', admin_id, 'Benzersiz deneme konusu' if index == 0 else 'Özet', 'failed' if index == 0 else 'sent', now, int(index == 0))
                 for index in range(24)
             ])
 

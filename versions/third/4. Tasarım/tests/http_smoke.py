@@ -9,6 +9,7 @@ import os
 import re
 import shutil
 import socket
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -236,6 +237,42 @@ def run_suite() -> int:
             assert admin_client.get("/admin/automations/logs?from=2026-11-30&to=2026-11-01")[0] == 422
 
         check("Automation log is admin-only, validates filters and protects retries with CSRF", t_automation_logs_access)
+
+        def t_automation_recipient_picker():
+            path = "/admin/automations"
+            assert HttpClient(base_url).get(path)[0] == 303
+            status, headers, html = admin_client.get(path)
+            assert status == 200 and 'name="recipient_user_ids"' in html
+            assert 'name="addresses"' not in html and "İlgili alanın tüm öğretmenleri" in html
+            assert "'unsafe-inline'" not in headers["content-security-policy"]
+            assert "script-src 'self'" in headers["content-security-policy"]
+
+            teacher = HttpClient(base_url)
+            _, _, login = teacher.get("/login")
+            credentials = creds["teacher_bilisim"]
+            assert teacher.post("/login", {
+                "_csrf": extract_csrf(login), "identifier": credentials["username"], "password": credentials["password"],
+            })[0] == 303
+            assert teacher.get(path)[0] == 403
+            data = {"operation": "save", "name": "Kayıtlı kişi HTTP testi", "event": "student_created"}
+            assert admin_client.post(path, data)[0] == 403
+            data["_csrf"] = extract_csrf(html)
+            assert "alıcılarını kayıtlı kişiler listesinden seçin" in admin_client.post(
+                path, data | {"addresses": "foreign@example.test"}, follow=True
+            )[2]
+            status, _, html = admin_client.post(path, data | {"recipient_user_ids": "[99999]"}, follow=True)
+            assert status == 200 and "kuralın okul kapsamına uygun olmalıdır" in html
+
+            with sqlite3.connect(runtime_dir / "sts.sqlite") as db:
+                teacher_id = db.execute("SELECT id FROM users WHERE username=?", (credentials["username"],)).fetchone()[0]
+            status, _, html = admin_client.post(path, data | {
+                "recipient_user_ids": json.dumps([teacher_id]), "to_department_teachers": "1",
+            }, follow=True)
+            assert status == 200 and "1 kayıtlı kişi" in html and "Kural taslak olarak kaydedildi" in html
+            with sqlite3.connect(runtime_dir / "sts.sqlite") as db:
+                assert db.execute("SELECT user_id FROM automation_rule_users").fetchall() == [(teacher_id,)]
+
+        check("Automation picker protects active account selections with admin, CSP and CSRF", t_automation_recipient_picker)
 
         def t_teacher_enrollment_mail():
             teachers_tab = "/departments/1?tab=teachers"

@@ -10,25 +10,28 @@ use STS\Shared\Clock;
 final class Automation
 {
     public const EVENTS = [
-        'student_created' => ['Öğrenci kaydedildi', ['student', 'admin']],
-        'teacher_created' => ['Öğretmen kaydedildi', ['teacher', 'admin']],
-        'internship_assigned' => ['Staj yeri atandı', ['student', 'teacher', 'workplace', 'admin']],
-        'internship_transferred' => ['Staj yeri değişti', ['student', 'teacher', 'workplace', 'admin']],
-        'attendance_saved' => ['Yoklama kaydı güncellendi', ['student', 'teacher', 'workplace', 'admin']],
-        'attendance_absent' => ['Öğrenci gelmedi olarak işaretlendi', ['student', 'teacher', 'workplace', 'admin']],
-        'weekly_submit' => ['Haftalık rapor incelemeye gönderildi', ['student', 'teacher', 'workplace', 'admin']],
-        'weekly_approve' => ['Haftalık rapor onaylandı', ['student', 'teacher', 'workplace', 'admin']],
-        'weekly_correction' => ['Haftalık rapora düzeltme istendi', ['student', 'teacher', 'workplace', 'admin']],
-        'evaluation_saved' => ['Staj değerlendirmesi kaydedildi', ['student', 'teacher', 'workplace', 'admin']],
-        'visit_created' => ['Öğretmen ziyareti kaydedildi', ['student', 'teacher', 'workplace', 'admin']],
+        'student_created' => ['Öğrenci kaydedildi', ['student', 'department_teachers', 'admin']],
+        'teacher_created' => ['Öğretmen kaydedildi', ['teacher', 'department_teachers', 'admin']],
+        'internship_assigned' => ['Staj yeri atandı', ['student', 'teacher', 'department_teachers', 'workplace', 'admin']],
+        'internship_transferred' => ['Staj yeri değişti', ['student', 'teacher', 'department_teachers', 'workplace', 'admin']],
+        'attendance_saved' => ['Yoklama kaydı güncellendi', ['student', 'teacher', 'department_teachers', 'workplace', 'admin']],
+        'attendance_absent' => ['Öğrenci gelmedi olarak işaretlendi', ['student', 'teacher', 'department_teachers', 'workplace', 'admin']],
+        'weekly_submit' => ['Haftalık rapor incelemeye gönderildi', ['student', 'teacher', 'department_teachers', 'workplace', 'admin']],
+        'weekly_approve' => ['Haftalık rapor onaylandı', ['student', 'teacher', 'department_teachers', 'workplace', 'admin']],
+        'weekly_correction' => ['Haftalık rapora düzeltme istendi', ['student', 'teacher', 'department_teachers', 'workplace', 'admin']],
+        'evaluation_saved' => ['Staj değerlendirmesi kaydedildi', ['student', 'teacher', 'department_teachers', 'workplace', 'admin']],
+        'visit_created' => ['Öğretmen ziyareti kaydedildi', ['student', 'teacher', 'department_teachers', 'workplace', 'admin']],
     ];
 
     public const ROLES = [
         'student' => ['İlgili öğrenci', 'Olayın gerçekleştiği öğrenci hesabı.'],
         'teacher' => ['İlgili öğretmen', 'Kaydedilen veya ilgili staja atanmış öğretmen.'],
+        'department_teachers' => ['İlgili alanın tüm öğretmenleri', 'Olayın gerçekleştiği alandaki, e-postası kayıtlı etkin öğretmenler.'],
         'workplace' => ['İlgili işletme', 'Stajın işletmesine bağlı etkin yetkili hesapları.'],
         'admin' => ['Okul yöneticileri', 'Sistemdeki etkin yönetici hesapları. Yöneticiler tüm okulları yönetir.'],
     ];
+    public const PERSON_ROLES = ['admin' => 'Yönetici', 'teacher' => 'Öğretmen', 'workplace' => 'İşletme yetkilisi'];
+
     public const STATES = [
         'queued' => ['Sırada', 'info'], 'sending' => ['Gönderiliyor', 'info'], 'sent' => ['Gönderildi', 'success'],
         'failed' => ['Başarısız', 'danger'], 'cancelled' => ['İptal edildi', 'neutral'], 'skipped' => ['Alıcı yok', 'warning'],
@@ -44,7 +47,7 @@ final class Automation
 
     public function rules(): array
     {
-        return $this->db->all(
+        $rules = $this->db->all(
             "SELECT r.*, s.name AS school_name,
                 (SELECT group_concat(COALESCE(d.name, cd.name || ' / ' || c.name), ', ')
                  FROM automation_rule_groups g
@@ -57,6 +60,20 @@ final class Automation
              FROM automation_rules r LEFT JOIN schools s ON s.id = r.school_id
              WHERE r.archived_at IS NULL ORDER BY r.id DESC"
         );
+        $peopleByRule = [];
+        foreach ($this->db->all(
+            'SELECT ru.rule_id, COALESCE(t.full_name, o.full_name, u.username) AS name
+             FROM automation_rule_users ru JOIN automation_rules r ON r.id=ru.rule_id
+             JOIN users u ON u.id=ru.user_id
+             LEFT JOIN teachers t ON t.user_id=u.id LEFT JOIN officials o ON o.user_id=u.id
+             WHERE r.archived_at IS NULL ORDER BY name, u.id'
+        ) as $person) {
+            $peopleByRule[$person['rule_id']][] = $person['name'];
+        }
+        foreach ($rules as &$rule) {
+            $rule['recipient_names'] = $peopleByRule[$rule['id']] ?? [];
+        }
+        return $rules;
     }
 
     public function rule(int $id): array
@@ -68,7 +85,7 @@ final class Automation
     public function history(int $limit = 30): array
     {
         return $this->db->all(
-            'SELECT q.id, q.recipient, q.subject, q.state, q.created_at, q.attempted_at, r.name AS rule_name
+            'SELECT q.id, COALESCE(q.delivery_address,q.recipient) AS recipient, q.subject, q.state, q.created_at, q.attempted_at, r.name AS rule_name
              FROM automation_mail_queue q JOIN automation_rules r ON r.id=q.rule_id ORDER BY q.id DESC LIMIT ?',
             [$limit]
         );
@@ -109,7 +126,7 @@ final class Automation
         $search = Validate::text($input['q'] ?? '', 'Arama', 150, false);
         if ($search !== '') {
             $filters['q'] = $search;
-            $conditions[] = '(instr(lower(q.recipient), lower(?)) > 0 OR instr(lower(q.subject), lower(?)) > 0)';
+            $conditions[] = '(instr(lower(COALESCE(q.delivery_address,q.recipient)), lower(?)) > 0 OR instr(lower(q.subject), lower(?)) > 0)';
             array_push($args, $search, $search);
         }
         $size = $input['per_page'] ?? '50';
@@ -123,8 +140,8 @@ final class Automation
         $requestedPage = filter_var($input['page'] ?? 1, FILTER_VALIDATE_INT);
         $page = max(1, min($pages, (int) $requestedPage));
         $rows = $this->db->all(
-            "SELECT q.id,q.recipient,q.subject,q.state,q.note,q.event_type,q.created_at,q.attempted_at,q.retry_count,r.name AS rule_name,
-                (q.state='failed' AND q.retry_safe=1 AND r.enabled=1 AND r.archived_at IS NULL AND r.version=q.rule_version) AS can_retry
+            "SELECT q.id,COALESCE(q.delivery_address,q.recipient) AS recipient,q.subject,q.state,q.note,q.event_type,q.created_at,q.attempted_at,q.retry_count,r.name AS rule_name,
+                (q.state='failed' AND q.retry_safe=1 AND q.recipient_user_id IS NOT NULL AND r.enabled=1 AND r.archived_at IS NULL AND r.version=q.rule_version) AS can_retry
              FROM automation_mail_queue q JOIN automation_rules r ON r.id=q.rule_id" . $where . ' ORDER BY q.id DESC LIMIT ? OFFSET ?',
             [...$args, $perPage, ($page - 1) * $perPage]
         );
@@ -143,7 +160,7 @@ final class Automation
             $job = $this->db->one('SELECT * FROM automation_mail_queue WHERE id=?', [$id])
                 ?? throw new Problem('Gönderim kaydı bulunamadı.', 404);
             $rule = $this->rule((int) $job['rule_id']);
-            if ($job['state'] !== 'failed' || !$job['retry_safe'] || !$this->canDeliver($job, $rule)) {
+            if ($job['state'] !== 'failed' || !$job['retry_safe'] || $this->canDeliver($job, $rule) === null) {
                 throw new Problem('Bu kayıt yeniden denenemiyor. Kuralı, alıcıyı ve gönderim sonucunu kontrol edin.', 409);
             }
             $this->db->execute(
@@ -186,6 +203,61 @@ final class Automation
         ), 'id');
     }
 
+    public function selectedUserIds(int $ruleId): array
+    {
+        return array_column($this->db->all(
+            'SELECT user_id FROM automation_rule_users WHERE rule_id=? ORDER BY user_id', [$ruleId]
+        ), 'user_id');
+    }
+
+    public function recipientPeople(?int $ruleId = null, ?int $userId = null): array
+    {
+        $args = [];
+        $join = '';
+        if ($ruleId !== null) {
+            $join = ' JOIN automation_rule_users ru ON ru.user_id=u.id AND ru.rule_id=?';
+            $args[] = $ruleId;
+        }
+        $filter = '';
+        if ($userId !== null) {
+            $filter = ' AND u.id=?';
+            $args[] = $userId;
+        }
+
+        return $this->db->all(
+            "WITH affiliations AS (
+                SELECT t.user_id,t.school_id,d.name AS department FROM teachers t
+                JOIN schools s ON s.id=t.school_id AND s.archived_at IS NULL
+                LEFT JOIN departments d ON d.id=t.department_id AND d.archived_at IS NULL
+                UNION
+                SELECT wu.user_id,w.school_id,d.name FROM workplace_users wu
+                JOIN workplaces w ON w.id=wu.workplace_id AND w.archived_at IS NULL
+                JOIN schools s ON s.id=w.school_id AND s.archived_at IS NULL
+                LEFT JOIN departments d ON d.id=w.department_id AND d.archived_at IS NULL
+             )
+             SELECT u.id,u.role,u.email,COALESCE(t.full_name,o.full_name,u.username) AS name,
+                group_concat(DISTINCT a.school_id) AS school_ids,group_concat(DISTINCT a.department) AS departments
+             FROM users u" . $join . "
+             LEFT JOIN teachers t ON t.user_id=u.id LEFT JOIN officials o ON o.user_id=u.id
+             LEFT JOIN affiliations a ON a.user_id=u.id
+             WHERE u.role IN ('admin','teacher','workplace') AND u.active=1 AND u.archived_at IS NULL"
+             . $filter . ' GROUP BY u.id ORDER BY name COLLATE NOCASE,u.id',
+            $args
+        );
+    }
+
+    private function personInSchools(array $person, array $schools): bool
+    {
+        return $schools === [] || $person['role'] === 'admin'
+            || array_intersect($schools, explode(',', (string) $person['school_ids'])) !== [];
+    }
+
+    private function ruleSchools(array $rule): array
+    {
+        return $rule['multiple_schools'] ? $this->schoolIds((int) $rule['id'])
+            : ($rule['school_id'] === null ? [] : [(int) $rule['school_id']]);
+    }
+
     public function save(?int $id, array $input, ?int $actor = null): int
     {
         $name = Validate::text($input['name'] ?? '', 'Kural adı', 120);
@@ -202,18 +274,23 @@ final class Automation
         foreach (self::EVENTS[$event][1] as $role) {
             if (($input['to_' . $role] ?? '') === '1') $roles[] = $role;
         }
-        $raw = Validate::text($input['addresses'] ?? '', 'E-posta adresleri', 1300, false);
-        $addresses = array_values(array_unique(preg_split('/[\s,;]+/u', strtolower($raw), -1, PREG_SPLIT_NO_EMPTY)));
-        if (count($addresses) > 5) {
-            throw new Problem('Bir kurala en fazla beş sabit e-posta adresi eklenebilir.');
+        if (array_key_exists('addresses', $input)) {
+            throw new Problem('E-posta alıcılarını kayıtlı kişiler listesinden seçin.');
         }
-        foreach ($addresses as $address) {
-            if (!GmailSmtp::acceptsRecipient($address)) {
-                throw new Problem('Sabit alıcı adreslerini kontrol edin. Adresleri virgülle veya yeni satırla ayırın.');
+        $selection = array_key_exists('recipient_user_ids', $input) ? $input['recipient_user_ids'] : [];
+        if (!is_array($selection) || !array_is_list($selection)) {
+            throw new Problem('Kayıtlı kişi seçimi geçersiz.');
+        }
+        $userIds = [];
+        foreach ($selection as $value) {
+            if (!is_int($value) && !is_string($value)) {
+                throw new Problem('Kayıtlı kişi seçimi geçersiz.');
             }
+            $userIds[Validate::id($value)] = true;
         }
-        if (!$addresses && !$roles) {
-            throw new Problem('En az bir alıcı seçin veya bir e-posta adresi girin.');
+        $userIds = array_keys($userIds);
+        if (!$userIds && !$roles) {
+            throw new Problem('En az bir otomatik rol veya kayıtlı kişi seçin.');
         }
         $subject = Validate::text($input['subject'] ?? '', 'E-posta konusu', 150, false);
         if (preg_match('/[\r\n]/', $subject)) {
@@ -224,10 +301,21 @@ final class Automation
         if (!in_array($scope, ['school', 'department', 'class'], true)) {
             throw new Problem('Listeden bir kapsam seçin.');
         }
-        $values = [$name, $event, $school, $scope, (int) $multiple, implode(',', $roles), implode("\n", $addresses), $subject, $message, $this->clock->now()];
-        return $this->db->transaction(function () use ($id, $values, $scope, $school, $event, $input, $multiple, $actor): int {
+        $values = [$name, $event, $school, $scope, (int) $multiple, implode(',', $roles), '', $subject, $message, $this->clock->now()];
+        return $this->db->transaction(function () use ($id, $values, $scope, $school, $event, $input, $multiple, $actor, $userIds): int {
             $groups = $this->validateGroups($scope, $school, $event, $input);
             $schools = $multiple ? $this->validateSchools($input['school_ids'] ?? null) : [];
+            if ($userIds !== []) {
+                $recipientSchools = $school === null ? $schools : [$school];
+                $people = array_column($this->recipientPeople(), null, 'id');
+                foreach ($userIds as $userId) {
+                    $person = $people[$userId] ?? null;
+                    if ($person === null || !$this->personInSchools($person, $recipientSchools)
+                        || !GmailSmtp::acceptsRecipient(trim((string) $person['email']))) {
+                        throw new Problem('Seçilen kişiler etkin, e-postası kayıtlı ve kuralın okul kapsamına uygun olmalıdır.');
+                    }
+                }
+            }
             $creating = $id === null;
             if ($id === null) {
                 if ((int) $this->db->one('SELECT COUNT(*) AS n FROM automation_rules WHERE archived_at IS NULL')['n'] >= 30) {
@@ -246,7 +334,11 @@ final class Automation
                 );
                 $this->db->execute('DELETE FROM automation_rule_groups WHERE rule_id = ?', [$id]);
                 $this->db->execute('DELETE FROM automation_rule_schools WHERE rule_id = ?', [$id]);
+                $this->db->execute('DELETE FROM automation_rule_users WHERE rule_id=?', [$id]);
                 $this->cancelQueued($id);
+            }
+            foreach ($userIds as $userId) {
+                $this->db->execute('INSERT INTO automation_rule_users(rule_id,user_id) VALUES(?,?)', [$id, $userId]);
             }
             foreach ($groups as $group) {
                 $this->db->execute(
@@ -306,6 +398,9 @@ final class Automation
             $rule = $this->rule($id);
             if ($rule['archived_at'] !== null) throw new Problem('Bu kural arşivlenmiş.', 404);
             if ((bool) $rule['enabled'] === $enabled) return;
+            if ($enabled && $rule['recipient_roles'] === '' && $this->selectedUserIds($id) === []) {
+                throw new Problem('Etkinleştirmeden önce kuralı düzenleyip bir alıcı seçin.');
+            }
             $this->db->execute(
                 'UPDATE automation_rules SET enabled=?,version=version+1,updated_at=? WHERE id=?',
                 [(int) $enabled, $this->clock->now(), $id]
@@ -361,17 +456,19 @@ final class Automation
                 [$rule['id'], $context['department_id'] ?? null, $context['class_id'] ?? null]
             ) === null) continue;
             $recipients = [];
+            $schools = $this->ruleSchools($rule);
+            foreach ($this->recipientPeople((int) $rule['id']) as $person) {
+                $email = strtolower(trim((string) $person['email']));
+                if ($this->personInSchools($person, $schools) && GmailSmtp::acceptsRecipient($email)) {
+                    $recipients[$email] = [$person['id'], 'fixed'];
+                }
+            }
             foreach (explode(',', $rule['recipient_roles']) as $role) {
                 foreach ($this->roleRecipients($role, $context) as $user) {
                     $email = strtolower(trim((string) ($user['email'] ?? '')));
                     if (GmailSmtp::acceptsRecipient($email)) {
                         $recipients[$email] ??= [$user['id'], $role];
                     }
-                }
-            }
-            if ($rule['addresses'] !== '') {
-                foreach (explode("\n", $rule['addresses']) as $address) {
-                    $recipients[$address] ??= [null, null];
                 }
             }
             $label = self::EVENTS[$rule['event']][0];
@@ -386,8 +483,8 @@ final class Automation
             $note = $recipients ? '' : 'Olaydaki seçili kişilerin geçerli e-posta adresi bulunamadı.';
             foreach ($recipients ?: ['' => [null, null]] as $address => [$userId, $role]) {
                 $this->db->execute(
-                    'INSERT OR IGNORE INTO automation_mail_queue(rule_id,rule_version,audit_id,recipient,recipient_user_id,subject,body,state,note,created_at,event_type,recipient_role,workplace_id) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)',
-                    [$rule['id'], $rule['version'], $auditId, $address, $userId, $subject, $body, $state, $note, $this->clock->now(), $rule['event'], $role, $role === 'workplace' ? $context['workplace_id'] : null]
+                    'INSERT OR IGNORE INTO automation_mail_queue(rule_id,rule_version,audit_id,recipient,recipient_user_id,subject,body,state,note,created_at,event_type,recipient_role,workplace_id,department_id) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                    [$rule['id'], $rule['version'], $auditId, $address, $userId, $subject, $body, $state, $note, $this->clock->now(), $rule['event'], $role, $role === 'workplace' ? $context['workplace_id'] : null, $role === 'department_teachers' ? $context['department_id'] : null]
                 );
             }
         }
@@ -425,6 +522,12 @@ final class Automation
     {
         return match ($role) {
             'admin' => $this->db->all("SELECT id,email FROM users WHERE role='admin' AND active=1 AND archived_at IS NULL ORDER BY id"),
+            'department_teachers' => $this->db->all(
+                "SELECT u.id,u.email FROM teachers t JOIN users u ON u.id=t.user_id
+                 JOIN departments d ON d.id=t.department_id AND d.school_id=t.school_id AND d.archived_at IS NULL
+                 WHERE t.department_id=? AND u.role='teacher' AND u.active=1 AND u.archived_at IS NULL ORDER BY u.id",
+                [$context['department_id'] ?? null]
+            ),
             'workplace' => $this->db->all(
                 "SELECT u.id,u.email FROM workplace_users w JOIN users u ON u.id=w.user_id
                  JOIN workplaces wp ON wp.id=w.workplace_id
@@ -439,20 +542,32 @@ final class Automation
         };
     }
 
-    private function canDeliver(array $job, array $rule): bool
+    private function canDeliver(array $job, array $rule): ?string
     {
         if (!$rule['enabled'] || $rule['archived_at'] !== null || (int) $rule['version'] !== (int) $job['rule_version']
-            || !GmailSmtp::acceptsRecipient($job['recipient'])) return false;
-        if ($job['recipient_user_id'] === null) return true;
-
-        $user = $this->db->one('SELECT email,role FROM users WHERE id=? AND active=1 AND archived_at IS NULL', [$job['recipient_user_id']]);
-        if ($user === null || strtolower(trim((string) $user['email'])) !== $job['recipient']
-            || ($job['recipient_role'] !== null && $user['role'] !== $job['recipient_role'])) return false;
-
-        return $job['recipient_role'] !== 'workplace' || $this->db->one(
-            'SELECT 1 FROM workplace_users w JOIN workplaces wp ON wp.id=w.workplace_id WHERE w.workplace_id=? AND w.user_id=? AND wp.archived_at IS NULL',
-            [$job['workplace_id'], $job['recipient_user_id']]
-        ) !== null;
+            || $job['recipient_user_id'] === null) {
+            return null;
+        }
+        $userId = (int) $job['recipient_user_id'];
+        $role = $job['recipient_role'];
+        if ($role === 'fixed') {
+            $person = $this->recipientPeople((int) $rule['id'], $userId)[0] ?? null;
+            if ($person === null || !$this->personInSchools($person, $this->ruleSchools($rule))) return null;
+        } else {
+            if (!in_array($role, explode(',', $rule['recipient_roles']), true)) return null;
+            $userRole = $role === 'department_teachers' ? 'teacher' : $role;
+            $person = $this->db->one('SELECT email FROM users WHERE id=? AND role=? AND active=1 AND archived_at IS NULL', [$userId, $userRole]);
+            if ($role === 'workplace' && $this->db->one(
+                'SELECT 1 FROM workplace_users w JOIN workplaces wp ON wp.id=w.workplace_id
+                 WHERE w.workplace_id=? AND w.user_id=? AND wp.archived_at IS NULL', [$job['workplace_id'], $userId]
+            ) === null) return null;
+            if ($role === 'department_teachers' && $this->db->one(
+                'SELECT 1 FROM teachers t JOIN departments d ON d.id=t.department_id AND d.school_id=t.school_id
+                 WHERE t.user_id=? AND t.department_id=? AND d.archived_at IS NULL', [$userId, $job['department_id']]
+            ) === null) return null;
+        }
+        $email = strtolower(trim((string) ($person['email'] ?? '')));
+        return GmailSmtp::acceptsRecipient($email) ? $email : null;
     }
 
     private function localTime(int $timestamp): string
@@ -471,21 +586,37 @@ final class Automation
                 if ($this->hourlyAttempts($now) >= self::HOURLY_LIMIT) return null;
                 $job = $this->db->one("SELECT * FROM automation_mail_queue WHERE state='queued' ORDER BY id LIMIT 1");
                 if ($job === null) return null;
-                $this->db->execute("UPDATE automation_mail_queue SET state='sending',attempted_at=? WHERE id=?", [$now, $job['id']]);
+                $address = $this->canDeliver($job, $this->rule((int) $job['rule_id']));
+                if ($address === null) {
+                    $this->db->execute(
+                        "UPDATE automation_mail_queue SET state='cancelled',note='Kural veya alıcı artık geçerli değil.' WHERE id=?",
+                        [$job['id']]
+                    );
+                    return $job + ['cancelled' => true];
+                }
+                $this->db->execute(
+                    "UPDATE automation_mail_queue SET state='sending',attempted_at=?,delivery_address=? WHERE id=?",
+                    [$now, $address, $job['id']]
+                );
                 $this->db->execute('INSERT INTO automation_mail_attempts(queue_id,attempted_at) VALUES(?,?)', [$job['id'], $now]);
                 return $job;
             });
             if ($job === null) break;
-            $rule = $this->rule((int) $job['rule_id']);
+            if (isset($job['cancelled'])) {
+                $counts['cancelled']++;
+                continue;
+            }
+            $address = $this->canDeliver($job, $this->rule((int) $job['rule_id']));
             $state = 'sent';
             $note = '';
             $safe = 0;
-            if (!$this->canDeliver($job, $rule)) {
+            if ($address === null) {
                 $state = 'cancelled';
                 $note = 'Kural veya alıcı artık geçerli değil.';
             } else {
+                $this->db->execute('UPDATE automation_mail_queue SET delivery_address=? WHERE id=?', [$address, $job['id']]);
                 try {
-                    $send($job['recipient'], $job['subject'], $job['body']);
+                    $send($address, $job['subject'], $job['body']);
                 } catch (SmtpDeliveryUncertain) {
                     $state = 'unknown';
                     $note = 'Teslim sonucu belirsiz. Yinelenen e-postayı önlemek için yeniden gönderim kapalı.';

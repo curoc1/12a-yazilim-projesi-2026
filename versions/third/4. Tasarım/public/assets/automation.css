@@ -108,3 +108,66 @@
     .automation-log__summary dd { color: #352b8a; }
     .automation-log__table .btn--outline { color: #352b8a; }
 }
+
+.automation-people {
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+}
+.automation-people__head, .automation-people__tools, .automation-people__chips {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.automation-people__head { justify-content: space-between; }
+.automation-people__head h3 { margin: 0; font-size: 1rem; }
+.automation-people__chips:empty { display: none; }
+.automation-people__chip {
+    max-width: 100%;
+    padding: 5px 9px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--mint);
+    color: #312987;
+    font: inherit;
+    font-size: .8125rem;
+    text-align: left;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+.automation-people__chip:hover { border-color: var(--teal); }
+.automation-people__filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.automation-people__search { grid-column: 1 / -1; }
+.automation-people__filters .input { min-width: 0; }
+.automation-people__tools small { margin-inline-start: auto; color: var(--muted); }
+.automation-people__list {
+    max-height: 17rem;
+    overflow: auto;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+}
+.automation-people__list > p, .automation-people > p { margin: 0; padding: 8px; }
+.automation-person {
+    display: flex;
+    align-items: start;
+    gap: 8px;
+    padding: 8px 10px;
+    cursor: pointer;
+}
+.automation-person + .automation-person { border-top: 1px solid var(--line); }
+.automation-person input { flex: none; accent-color: var(--teal); }
+.automation-person small { display: block; color: var(--muted); overflow-wrap: anywhere; }
+.automation-person > span { min-width: 0; overflow-wrap: anywhere; }
+.automation-person:has(input:checked), .automation-person:focus-within { background: var(--mint); }
+.automation-person:has(input:disabled) { color: var(--muted); cursor: default; }
+.automation-rule__text { overflow-wrap: anywhere; }
+
+@media (max-width: 520px) {
+    .automation-people { padding: 10px; }
+    .automation-people__tools small { flex-basis: 100%; margin-inline-start: 0; }
+}

@@ -882,6 +882,8 @@ final class Kernel
                     'rules' => $this->app->automation->rules(),
                     'schoolOptions' => $this->app->schoolRepository->listSchools(),
                     'scopeOptions' => $this->app->automation->scopeOptions(),
+                    'recipientPeople' => $this->app->automation->recipientPeople(),
+                    'selectedUserIds' => $editing === null ? [] : $this->app->automation->selectedUserIds((int) $editing['id']),
                     'selectedScopeIds' => $editing === null ? [] : $this->app->automation->scopeIds((int) $editing['id']),
                     'selectedSchoolIds' => $editing === null ? [] : $this->app->automation->schoolIds((int) $editing['id']),
                     'deliveries' => $this->app->automation->history(5),
@@ -893,11 +895,19 @@ final class Kernel
                 $id = ($_POST['id'] ?? '') === '' ? null : Validate::id($_POST['id']);
                 $action = $_POST['operation'] ?? '';
                 if ($action === 'save') {
+                    $input = $_POST;
+                    $selection = $input['recipient_user_ids'] ?? '[]';
+                    $input['recipient_user_ids'] = is_string($selection) ? json_decode($selection) : null;
                     try {
-                        $this->app->automation->save($id, $_POST, (int) $actor['id']);
+                        $this->app->automation->save($id, $input, (int) $actor['id']);
                     } catch (Problem $error) {
                         if ($error->status === 404) throw $error;
-                        $this->session->flashOldInput($path, $_POST);
+                        unset($input['addresses']);
+                        $selection = $input['recipient_user_ids'];
+                        $input['recipient_user_ids'] = is_array($selection) && array_is_list($selection)
+                            ? array_values(array_filter($selection, static fn($value): bool => is_int($value) || is_string($value)))
+                            : [];
+                        $this->session->flashOldInput($path, $input);
                         $this->session->flash('error', $error->getMessage());
                         $this->redirect($path . ($id === null ? '' : '?edit=' . $id) . '#rule-editor');
                         return;

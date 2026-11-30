@@ -58,8 +58,8 @@ $homeUrl = ($actor['role'] ?? '') === 'admin' ? '/schools' : '/';
         <script src="/assets/audit-live.js?v=automation-main" defer></script>
     <?php endif; ?>
     <?php if (in_array($screen, ['automations', 'automation_logs'], true)): ?>
-        <link rel="stylesheet" href="/assets/automation.css?v=design4">
-        <script src="/assets/automation.js?v=design4" defer></script>
+        <link rel="stylesheet" href="/assets/automation.css?v=design4-recipients">
+        <script src="/assets/automation.js?v=design4-recipients" defer></script>
     <?php endif; ?>
 </head>
 <body class="<?= $actor === null ? 'page-auth' : 'page-app screen-' . $e($screen) . ($showSchoolExplorer ? ' with-tree' : '') ?>"

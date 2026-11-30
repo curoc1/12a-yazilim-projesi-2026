@@ -13,6 +13,15 @@ $schoolChoices = $oldForm === $formKey ? ($oldData['school_ids'] ?? []) : $selec
 $checkedSchools = array_map(strval(...), array_filter(is_array($schoolChoices) ? $schoolChoices : [], is_scalar(...)));
 $states = \STS\Automation\Automation::STATES;
 $recipientRoles = \STS\Automation\Automation::ROLES;
+$personRoles = \STS\Automation\Automation::PERSON_ROLES;
+$postedPeople = $oldForm === $formKey ? ($oldData['recipient_user_ids'] ?? []) : $selectedUserIds;
+$checkedPeople = array_map(strval(...), array_filter(is_array($postedPeople) ? $postedPeople : [], is_scalar(...)));
+$recipientSummary = static function (array $names): string {
+    $count = count($names);
+    if ($count === 0) return '';
+    $shown = implode(', ', array_slice($names, 0, 3));
+    return $count . ' kayıtlı kişi — ' . $shown . ($count > 3 ? ' ve ' . ($count - 3) . ' kişi daha' : '');
+};
 ?>
 <header class="page-head">
     <div>
@@ -47,15 +56,16 @@ $recipientRoles = \STS\Automation\Automation::ROLES;
                 <?php if ($rule['scope_type'] !== 'school'): ?>
                     <p><strong><?= $rule['scope_type'] === 'department' ? 'Alanlar' : 'Sınıflar' ?></strong> <?= $e($rule['group_names'] ?? 'Kapsamdaki grup artık bulunamıyor.') ?></p>
                 <?php endif; ?>
-                <p>Alıcılar
-                    <?php
-                    $destinations = array_filter([
-                        ...array_map(static fn(string $role): string => $recipientRoles[$role][0] ?? '', explode(',', $rule['recipient_roles'])),
-                        str_replace("\n", ', ', $rule['addresses']),
-                    ]);
-                    ?>
-                    <strong><?= $e(implode(' · ', $destinations)) ?></strong>
-                </p>
+                <?php
+                $roleLabels = array_filter(array_map(
+                    static fn(string $role): string => $recipientRoles[$role][0] ?? '',
+                    explode(',', $rule['recipient_roles'])
+                ));
+                $peopleSummary = $recipientSummary($rule['recipient_names']);
+                ?>
+                <?php if ($roleLabels): ?><p>Otomatik roller <strong><?= $e(implode(' · ', $roleLabels)) ?></strong></p><?php endif; ?>
+                <?php if ($peopleSummary !== ''): ?><p><strong><?= $e($peopleSummary) ?></strong></p><?php endif; ?>
+                <?php if (!$roleLabels && $peopleSummary === ''): ?><p>Etkinleştirmek için kuralı düzenleyip alıcı ekleyin.</p><?php endif; ?>
             </div>
             <div class="automation-rule__actions">
                 <span class="pill <?= $rule['enabled'] ? 'pill--success' : 'pill--neutral' ?>"><?= $rule['enabled'] ? 'Etkin' : 'Kapalı' ?></span>
@@ -63,7 +73,7 @@ $recipientRoles = \STS\Automation\Automation::ROLES;
                 <form class="inline-form" action="<?= $e($formKey) ?>" method="post">
                     <?= $csrfField ?>
                     <input type="hidden" name="id" value="<?= $e($rule['id']) ?>">
-                    <button class="btn <?= $rule['enabled'] ? 'btn--outline' : 'btn--primary' ?> btn--sm" name="operation" value="<?= $rule['enabled'] ? 'pause' : 'enable' ?>">
+                    <button class="btn <?= $rule['enabled'] ? 'btn--outline' : 'btn--primary' ?> btn--sm" name="operation" value="<?= $rule['enabled'] ? 'pause' : 'enable' ?>"<?= !$rule['enabled'] && !$roleLabels && $peopleSummary === '' ? ' disabled' : '' ?>>
                         <?= $rule['enabled'] ? 'Duraklat' : 'Etkinleştir' ?>
                     </button>
                     <?php if (!$rule['enabled']): ?><button class="btn btn--link btn--sm" name="operation" value="archive">Arşivle</button><?php endif; ?>
@@ -146,7 +156,7 @@ $recipientRoles = \STS\Automation\Automation::ROLES;
         </fieldset>
         <fieldset class="automation-step">
             <legend><span>2</span> Kime gönderilsin?</legend>
-            <p class="automation-step__hint">İlgili öğrenci ve koordinatör öğretmen olayın kaydından otomatik bulunur.</p>
+            <p class="automation-step__hint">Otomatik roller, alıcıları olayın kaydına göre bulur. Her olayda aynı kişilere göndermek için aşağıdaki listeden seçin.</p>
             <div class="automation-recipients">
                 <?php foreach ($recipientRoles as $role => [$label, $hint]): ?>
                     <label class="automation-recipient">
@@ -155,11 +165,62 @@ $recipientRoles = \STS\Automation\Automation::ROLES;
                     </label>
                 <?php endforeach; ?>
             </div>
-            <label class="field">
-                <span class="field__label">Belirli e-posta adresleri</span>
-                <textarea class="input" name="addresses" rows="2" maxlength="1300" placeholder="Örn. staj@okul.edu.tr"><?= $e($value('addresses')) ?></textarea>
-                <small>En fazla beş adres girin. Birden fazla adresi virgülle ayırın.</small>
-            </label>
+            <section class="automation-people" aria-labelledby="automation-people-title" data-people-picker>
+                <div class="automation-people__head">
+                    <h3 id="automation-people-title">Kayıtlı kişiler</h3>
+                    <span class="pill pill--info" data-people-count role="status">0 kişi seçildi</span>
+                </div>
+                <div class="automation-people__chips" data-people-chips aria-label="Seçilen kişiler"></div>
+                <input type="hidden" name="recipient_user_ids" value="<?= $e(json_encode($checkedPeople, JSON_THROW_ON_ERROR)) ?>">
+                <div class="automation-people__filters">
+                    <label class="field automation-people__search">
+                        <span class="field__label">Kişi ara</span>
+                        <input class="input" type="search" data-people-search placeholder="Ad soyad, alan veya e-posta">
+                    </label>
+                    <label class="field">
+                        <span class="field__label" id="automation-people-role-label">Rol</span>
+                        <select class="input" data-people-role aria-labelledby="automation-people-role-label">
+                            <option value="">Tümü</option>
+                            <option value="admin">Yöneticiler</option>
+                            <option value="teacher">Öğretmenler</option>
+                            <option value="workplace">İşletme</option>
+                        </select>
+                    </label>
+                    <label class="field">
+                        <span class="field__label" id="automation-people-school-label">Kişilerin okulu</span>
+                        <select class="input" data-people-school aria-labelledby="automation-people-school-label">
+                            <option value="">Kuralın okul kapsamı</option>
+                            <?php foreach ($schoolOptions as $school): ?>
+                                <option value="<?= $e($school['id']) ?>"><?= $e($school['name']) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </label>
+                </div>
+                <div class="automation-people__tools">
+                    <button class="btn btn--outline btn--sm" type="button" data-people-select>Görünenleri seç</button>
+                    <button class="btn btn--link btn--sm" type="button" data-people-clear>Seçimi temizle</button>
+                    <small data-people-results role="status"></small>
+                </div>
+                <div class="automation-people__list" role="group" aria-label="Kayıtlı alıcı listesi">
+                    <?php foreach ($recipientPeople as $person): ?>
+                        <?php
+                        $hasEmail = \STS\Infrastructure\GmailSmtp::acceptsRecipient(trim((string) $person['email']));
+                        $departments = str_replace(',', ', ', (string) $person['departments']);
+                        $personRole = $personRoles[$person['role']];
+                        ?>
+                        <label class="automation-person" data-person-role="<?= $e($person['role']) ?>" data-person-schools="<?= $e($person['school_ids'] ?? '') ?>">
+                            <input type="checkbox" value="<?= $e($person['id']) ?>"<?= in_array((string) $person['id'], $checkedPeople, true) ? ' checked' : '' ?><?= $hasEmail ? '' : ' disabled' ?>>
+                            <span>
+                                <strong data-person-name><?= $e($person['name']) ?></strong>
+                                <small><span data-person-role-label><?= $e($personRole) ?></span><?= $departments === '' ? '' : ' · ' . $e($departments) ?></small>
+                                <small><?= $hasEmail ? $e($person['email']) : 'E-posta yok' ?></small>
+                            </span>
+                        </label>
+                    <?php endforeach; ?>
+                    <p class="muted-text" data-people-empty hidden>Bu filtrelere uyan kişi bulunamadı.</p>
+                </div>
+                <p class="muted-text" data-people-invalid hidden>Kapsam dışında kalan veya e-postası bulunmayan seçimleri çıkarın.</p>
+            </section>
         </fieldset>
         <fieldset class="automation-step">
             <legend><span>3</span> E-postada ne yazsın?</legend>
@@ -183,7 +244,8 @@ $recipientRoles = \STS\Automation\Automation::ROLES;
         <p>Seçimlerinizle oluşacak örnek e-posta.</p>
         <dl>
             <div><dt>Kural kapsamı</dt><dd data-preview-scope>Tüm okullar</dd></div>
-            <div><dt>Alıcı</dt><dd data-preview-recipient>Alıcı seçin</dd></div>
+            <div><dt>Otomatik roller</dt><dd data-preview-recipient>Seçili rol yok</dd></div>
+            <div><dt>Kayıtlı kişiler</dt><dd data-preview-people>Seçili kişi yok</dd></div>
             <div><dt>Konu</dt><dd data-preview-subject>Staj Takip Sistemi</dd></div>
         </dl>
         <div class="automation-preview__letter">
