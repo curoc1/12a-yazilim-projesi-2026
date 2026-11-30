@@ -41,7 +41,7 @@ $homeUrl = ($actor['role'] ?? '') === 'admin' ? '/schools' : '/';
     <link rel="apple-touch-icon" href="/assets/sts-logo-icon.png">
     <link rel="stylesheet" href="/assets/app.css?v=design4-main-2">
     <link rel="stylesheet" href="/assets/design-2.css?v=bilgi-1">
-    <link rel="stylesheet" href="/assets/design-4.css?v=4">
+    <link rel="stylesheet" href="/assets/design-4.css?v=login-notice">
     <link rel="stylesheet" href="/assets/account-mail.css">
     <script src="/assets/app.js?v=akiscilik-1" defer></script>
     <script src="/assets/sidebar.js?v=3" defer></script>
@@ -137,7 +137,7 @@ $homeUrl = ($actor['role'] ?? '') === 'admin' ? '/schools' : '/';
     <div class="print-brand" aria-hidden="true"><img src="/assets/sts-logo-icon.png" alt="" width="47" height="27">Staj Takip Sistemi</div>
     <main id="main-content" tabindex="-1" class="main-shell">
         <div class="container">
-            <?php require __DIR__ . '/flash_alert.php'; ?>
+            <?php if ($screen !== 'login') require __DIR__ . '/flash_alert.php'; ?>
 
             <?php if ($credentials !== null && !empty($credentials['items'])): ?>
                 <section class="cred-banner no-print" aria-label="Tek seferlik giriş bilgileri">

@@ -161,6 +161,13 @@
     .profile-timeline__entry .table-link { display: inline-block; padding-block: 4px; font-size: .85rem; }
     .login-cover { background-image: linear-gradient(0deg, #211e4d 0%, #211e4dc7 48%, #211e4d35 100%), url('/assets/egitim.jpg'); }
     .login-cover .cover-copy::before { background: #a99afa; }
+    .auth-card__notice .alert {
+        margin: 0 0 .875rem;
+        padding: .5rem .75rem;
+        font-size: .875rem;
+        line-height: 1.45;
+        overflow-wrap: anywhere;
+    }
 
 }
 @media screen and (max-width: 680px) {

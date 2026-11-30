@@ -12,6 +12,11 @@
         <img src="/assets/sts-logo-full.png" width="90" height="52" alt="STS" class="login-logo">
         <h2 id="login-title">Hesabınıza giriş yapın</h2>
         <p class="auth-card__desc">Okulunuzun verdiği hesap bilgilerini kullanın.</p>
+        <?php if ($flash !== null): ?>
+            <div class="auth-card__notice">
+                <?php require __DIR__ . '/flash_alert.php'; ?>
+            </div>
+        <?php endif; ?>
         <?php if ($error !== null): ?>
             <div class="alert alert--error" role="alert"><?= $e($error) ?></div>
         <?php endif; ?>
