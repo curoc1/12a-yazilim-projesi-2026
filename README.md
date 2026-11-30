@@ -15,3 +15,7 @@
 ## Güvenlik ve Gizlilik Notu
 
 Veritabanı dosyaları (`.sqlite`, `.db`), ortam yapılandırmaları (`.env`), çalışma zamanı verileri ve sunucuya özgü dağıtım/anahtar dosyaları herkese açık depoya dahil edilmemiştir.
+
+## Telif ve kullanım
+
+Projenin özgün kaynak kodu ve özgün tasarımları herkese açık olarak görüntülenebilir; açık kaynak lisansı verilmemektedir. Tüm hakları saklıdır. GitHub hizmet koşulları ve yürürlükteki hukukun tanıdığı haklar dışında kullanım, değiştirme ve yeniden dağıtım için ilgili hak sahiplerinin izni gerekir. Üçüncü taraf bileşenleri kendi lisanslarına tabidir.
