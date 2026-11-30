@@ -1,0 +1,42 @@
+.account-mail-opt-in {
+    padding: 13px 15px;
+    border: 1px solid var(--cobalt-border);
+    border-radius: var(--radius-sm);
+    background: var(--cobalt-soft);
+}
+
+.account-mail-opt-in small {
+    display: block;
+    margin-top: 3px;
+    color: var(--ink-soft);
+}
+
+.account-mail-resend__form {
+    width: min(100%, 24rem);
+    margin-top: 8px;
+    padding: 14px;
+    border: 1px solid var(--copper-border);
+    border-left: 3.5px solid var(--copper);
+    border-radius: var(--radius-sm);
+    background: var(--copper-soft);
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.account-mail-resend__form p {
+    margin: 0 0 8px;
+    font-size: 0.875rem;
+    color: var(--ink);
+}
+
+.account-mail-resend__form p + p {
+    color: var(--copper-text);
+}
+
+.account-mail-actions { align-items: flex-start; }
+
+.account-mail-status {
+    margin: 0 0 12px;
+    font-size: 0.85rem;
+    color: var(--muted);
+}

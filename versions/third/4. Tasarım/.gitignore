@@ -1,0 +1,5 @@
+runtime/
+.photo-venv/
+.DS_Store
+*.swp
+*.swo

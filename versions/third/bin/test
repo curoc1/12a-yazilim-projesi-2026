@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+PHP="/home/Curocx/.local/opt/sts-php84/bin/php"
+
+echo "[1/4] PHP 8.4 syntax lint across all .php files..."
+PHP_COUNT=0
+while IFS= read -r -d '' file; do
+    "$PHP" -l "$file" >/dev/null
+    PHP_COUNT=$((PHP_COUNT + 1))
+done < <(find "$ROOT" -type f -name '*.php' -not -path '*/runtime/*' -print0)
+echo "  [PASS] Linted $PHP_COUNT PHP files with 0 errors."
+
+echo "[2/4] Node JS syntax check on public/assets/app.js..."
+node --check "$ROOT/public/assets/app.js"
+echo "  [PASS] public/assets/app.js syntax valid."
+
+echo "[3/4] Running PHP unit/integration/security suites (tests/run.php)..."
+"$PHP" "$ROOT/tests/run.php"
+
+echo "[4/4] Running isolated HTTP smoke & security suite (tests/http_smoke.py)..."
+python3 "$ROOT/tests/http_smoke.py"
+
+echo ""
+echo "ALL CHECKS PASSED."

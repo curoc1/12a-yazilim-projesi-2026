@@ -1,0 +1,104 @@
+[data-audit-results] [hidden] { display: none !important; }
+
+.audit-footer,
+.audit-footer__controls,
+.audit-footer__sizes,
+.audit-footer__pages {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.audit-footer {
+    justify-content: space-between;
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 0.82rem;
+}
+
+.audit-footer__range {
+    font-weight: 650;
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+}
+
+.audit-footer__controls { gap: 12px 18px; margin-inline-start: auto; }
+.audit-footer__sizes, .audit-footer__pages { gap: 4px; }
+.audit-footer__sizes > :first-child { margin-inline-end: 4px; }
+
+.audit-footer__button {
+    box-sizing: border-box;
+    display: inline-grid;
+    min-width: 36px;
+    min-height: 36px;
+    padding-inline: 8px;
+    place-items: center;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--ink-soft);
+    text-decoration: none;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+a.audit-footer__button:hover {
+    color: var(--cobalt);
+    background: var(--cobalt-soft);
+    border-color: var(--cobalt-border);
+}
+
+.audit-footer__button.is-current {
+    background: var(--obsidian);
+    border-color: var(--obsidian);
+    color: var(--obsidian-ink);
+}
+
+.audit-footer__button[aria-disabled] {
+    color: var(--muted);
+    background: var(--surface-tint);
+    border-color: var(--line);
+    opacity: 0.55;
+}
+
+.audit-footer__arrow { font-size: 1.15rem; }
+
+.audit-skeleton {
+    display: grid;
+    gap: 12px;
+}
+
+.audit-skeleton__row {
+    display: grid;
+    grid-template-columns: 2fr 1fr 2fr 3fr;
+    gap: clamp(8px, 2vw, 24px);
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.audit-skeleton__row span {
+    height: 0.95rem;
+    border-radius: 6px;
+    background: linear-gradient(100deg, var(--surface-inset) 30%, var(--surface) 50%, var(--surface-inset) 70%);
+    background-size: 250% 100%;
+    animation: audit-skeleton-sweep 1.35s linear infinite;
+}
+
+.audit-skeleton__row span:nth-child(2) { width: 72%; }
+.audit-skeleton__row:nth-child(even) span:nth-child(3) { width: 82%; }
+
+@keyframes audit-skeleton-sweep {
+    from { background-position: 100% 0; }
+    to { background-position: 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .audit-skeleton__row span {
+        animation: none;
+        background: var(--surface-inset);
+    }
+}

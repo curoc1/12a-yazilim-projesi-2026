@@ -1,0 +1,2 @@
+#!/usr/bin/env bash
+exec /home/Curocx/.local/opt/sts-php84/bin/php "$@"
